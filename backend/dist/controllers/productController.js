@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductController = void 0;
 const productService_1 = require("../services/productService");
+const cloudflareService_1 = require("../services/cloudflareService");
 class ProductController {
     static async getAllProducts(req, res) {
         try {
@@ -76,6 +77,76 @@ class ProductController {
             const response = {
                 success: false,
                 error: 'Failed to fetch products with active carts'
+            };
+            res.status(500).json(response);
+        }
+    }
+    static async uploadProductImage(req, res) {
+        if (!cloudflareService_1.CloudflareStorage.isConfigured()) {
+            const response = {
+                success: false,
+                error: 'Image storage is not configured'
+            };
+            return res.status(503).json(response);
+        }
+        const productId = parseInt(req.params.id, 10);
+        if (Number.isNaN(productId)) {
+            const response = {
+                success: false,
+                error: 'Invalid product id'
+            };
+            return res.status(400).json(response);
+        }
+        const file = req.file;
+        if (!file) {
+            const response = {
+                success: false,
+                error: 'No image file provided'
+            };
+            return res.status(400).json(response);
+        }
+        try {
+            const product = await productService_1.ProductService.getProductById(productId);
+            if (!product) {
+                const response = {
+                    success: false,
+                    error: 'Product not found'
+                };
+                return res.status(404).json(response);
+            }
+            const previousObjectKey = cloudflareService_1.CloudflareStorage.deriveObjectKeyFromUrl(product.image_url);
+            const { objectKey, url } = await cloudflareService_1.CloudflareStorage.uploadProductImage(productId, file.buffer, file.mimetype, file.originalname);
+            const updatedProduct = await productService_1.ProductService.updateProductImage(productId, url);
+            if (!updatedProduct) {
+                await cloudflareService_1.CloudflareStorage.deleteObject(objectKey).catch((deleteError) => {
+                    console.error('Failed to roll back uploaded image:', deleteError);
+                });
+                const response = {
+                    success: false,
+                    error: 'Failed to update product image'
+                };
+                return res.status(500).json(response);
+            }
+            if (previousObjectKey && previousObjectKey !== objectKey) {
+                cloudflareService_1.CloudflareStorage.deleteObject(previousObjectKey).catch((deleteError) => {
+                    console.error('Failed to remove previous product image:', deleteError);
+                });
+            }
+            const response = {
+                success: true,
+                data: {
+                    image_url: url,
+                    object_key: objectKey,
+                    product: updatedProduct
+                }
+            };
+            res.json(response);
+        }
+        catch (error) {
+            console.error('Failed to upload product image:', error);
+            const response = {
+                success: false,
+                error: 'Failed to upload product image'
             };
             res.status(500).json(response);
         }

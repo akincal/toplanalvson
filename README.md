@@ -86,6 +86,7 @@ docker-compose up -d
 - `GET /api/products/:id` - Ürün detayı
 - `GET /api/products/categories` - Kategori listesi
 - `GET /api/products/with-active-carts` - Aktif sepeti olan ürünler
+- `POST /api/products/:id/image` - (Auth) Ürün görseli yükleme (multipart/form-data, `image` alanı)
 
 ### Cart
 - `POST /api/cart/add` - Sepete ürün ekleme
@@ -115,6 +116,15 @@ docker run -d --name postgres -e POSTGRES_DB=ecommerce_db -e POSTGRES_PASSWORD=p
 ```bash
 docker-compose up -d
 ```
+
+## Cloudflare R2 ile Ürün Görselleri
+
+- `backend/.env.example` dosyasını kopyalayarak ihtiyaç duyulan Cloudflare R2 bilgilerini (`CLOUDFLARE_R2_*`) doldurun.
+- R2 bucket'ınızı public erişime açın veya `CLOUDFLARE_R2_PUBLIC_BASE_URL` ile CDN/Worker URL'inizi tanımlayın.
+- `MAX_PRODUCT_IMAGE_SIZE` ile yüklenebilecek maksimum dosya boyutunu byte cinsinden belirleyebilirsiniz (varsayılan ~5MB).
+- İhtiyaç halinde `CLOUDFLARE_R2_FOLDER_PREFIX` ile bucket içinde kullanılacak klasör yolunu özelleştirebilirsiniz (varsayılan `products/...`).
+- Docker Compose kullanıyorsanız, `backend/.env` dosyasını oluşturup bilgileri buraya girin; `docker-compose.yml` içindeki `env_file` ayarı sayesinde backend konteyneri bu değerleri otomatik yükler.
+- Yeni endpoint: `POST /api/products/:id/image` çağrısında `multipart/form-data` içerisinde `image` alanını gönderin. Başarılı yüklemede Cloudflare'a aktarılan görsel URL'i veritabanında saklanır, önceki görsel (varsa) temizlenir.
 
 ## Proje Yapısı
 
@@ -153,6 +163,3 @@ docker-compose up -d
 3. Commit edin (`git commit -m 'Add some AmazingFeature'`)
 4. Push edin (`git push origin feature/AmazingFeature`)
 5. Pull Request oluşturun
-
-
-

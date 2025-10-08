@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
-import { ApiResponse, User, Product, Category, CartWithProduct, RegisterData, ProductWithCart } from '../types';
+import { ApiResponse, User, Product, Category, CartWithProduct, RegisterData, ProductWithCart, ProductImageUploadResult } from '../types';
 
 class ApiService {
   private api: AxiosInstance;
@@ -134,6 +134,32 @@ class ApiService {
   async removeFromCart(cartId: number): Promise<void> {
     await this.api.delete(`/cart/${cartId}`);
   }
+
+  async uploadProductImage(productId: number, file: File): Promise<ProductImageUploadResult> {
+    const formData = new FormData();
+    formData.append('image', file);
+
+    const response: AxiosResponse<ApiResponse<ProductImageUploadResult>> = await this.api.post(
+      `/products/${productId}/image`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+
+    if (response.data.data?.product) {
+      return {
+        ...response.data.data,
+        product: this.normalizeProduct(response.data.data.product),
+      };
+    }
+
+    return response.data.data!;
+  }
 }
 
-export default new ApiService();
+const apiService = new ApiService();
+
+export default apiService;

@@ -42,14 +42,14 @@ const Home: React.FC = () => {
       <Box
         sx={{
           position: 'relative',
-          overflow: 'hidden',
           borderRadius: 32,
           px: { xs: 4, md: 6 },
-          py: { xs: 6, md: 8 },
+          py: { xs: 7, md: 9 },
           mb: { xs: 6, md: 8 },
           background:
             'linear-gradient(120deg, rgba(93,62,188,0.95) 0%, rgba(39,24,82,0.95) 100%)',
-          color: '#fff'
+          color: '#fff',
+          minHeight: { xs: 'auto', md: 420 }
         }}
       >
         <Box
@@ -57,11 +57,19 @@ const Home: React.FC = () => {
             position: 'absolute',
             inset: 0,
             background:
-              'radial-gradient(circle at 20% 20%, rgba(255,209,0,0.2), transparent 55%), radial-gradient(circle at 85% 25%, rgba(255,209,0,0.15), transparent 60%)'
+              'radial-gradient(circle at 20% 20%, rgba(255,209,0,0.2), transparent 55%), radial-gradient(circle at 85% 25%, rgba(255,209,0,0.15), transparent 60%)',
+            borderRadius: 'inherit',
+            pointerEvents: 'none',
+            zIndex: 0
           }}
         />
 
-        <Grid container spacing={6} alignItems="center">
+        <Grid
+          container
+          spacing={6}
+          alignItems="center"
+          sx={{ position: 'relative', zIndex: 1 }}
+        >
           <Grid item xs={12} md={7}>
             <Stack spacing={3} sx={{ position: 'relative', zIndex: 1 }}>
               <Chip
@@ -70,19 +78,48 @@ const Home: React.FC = () => {
                   alignSelf: 'flex-start',
                   bgcolor: 'rgba(255,255,255,0.16)',
                   color: '#fff',
-                  fontWeight: 500
+                  fontWeight: 500,
+                  lineHeight: 1.3,
+                  whiteSpace: 'normal',
+                  px: 2,
+                  py: 0.75,
+                  maxWidth: { xs: '100%', sm: 320 }
                 }}
               />
-              <Typography variant="h2" sx={{ fontWeight: 700, lineHeight: 1.1 }}>
+              <Typography
+                variant="h2"
+                sx={{
+                  fontWeight: 700,
+                  lineHeight: 1.1,
+                  wordBreak: 'break-word',
+                  hyphens: 'auto',
+                  fontSize: { xs: '2.45rem', sm: '3.2rem', md: '3.6rem' }
+                }}
+              >
                 Birlikte Al, <br /> Toptan Fiyatı Kaçırma!
               </Typography>
-              <Typography variant="h6" sx={{ maxWidth: 520, color: 'rgba(255,255,255,0.8)' }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  maxWidth: { xs: '100%', md: 520 },
+                  color: 'rgba(255,255,255,0.8)',
+                  lineHeight: 1.6
+                }}
+              >
                 Getir deneyiminden ilham alan yeni nesil toplu alım platformu.
                 Favori ürünlerini arkadaşlarınla paylaş, hedef adede ulaşınca
                 ekstra indirimleri yakala.
               </Typography>
 
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ pt: 1 }}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={2}
+                sx={{
+                  pt: 1,
+                  flexWrap: 'wrap',
+                  rowGap: 2
+                }}
+              >
                 <Button
                   variant="contained"
                   color="secondary"
@@ -114,13 +151,21 @@ const Home: React.FC = () => {
                 </Button>
               </Stack>
 
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} sx={{ pt: 3 }}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={3}
+                sx={{
+                  pt: 3,
+                  flexWrap: 'wrap',
+                  rowGap: 2.5
+                }}
+              >
                 {[
                   { value: '12K+', label: 'Mutlu kullanıcı' },
                   { value: '4.8', label: 'Ortalama değerlendirme' },
                   { value: '850+', label: 'Aktif ürün' }
                 ].map((item) => (
-                  <Box key={item.label}>
+                  <Box key={item.label} sx={{ minWidth: 140 }}>
                     <Typography variant="h4" sx={{ fontWeight: 700, color: 'secondary.main' }}>
                       {item.value}
                     </Typography>
@@ -161,28 +206,35 @@ const Home: React.FC = () => {
                   desc: 'Sepet durumu gerçek zamanlı güncellenir'
                 }
               ].map((feature) => (
-                <Stack
-                  key={feature.title}
-                  direction="row"
-                  spacing={2}
-                  alignItems="flex-start"
-                >
-                  <Avatar
-                    sx={{
-                      bgcolor: 'secondary.main',
-                      color: 'primary.dark',
-                      width: 48,
+              <Stack
+                key={feature.title}
+                direction="row"
+                spacing={2}
+                alignItems="flex-start"
+                sx={{ flexWrap: 'wrap', rowGap: 1.5 }}
+              >
+                <Avatar
+                  sx={{
+                    bgcolor: 'secondary.main',
+                    color: 'primary.dark',
+                    width: 48,
                       height: 48,
                       fontWeight: 700
                     }}
                   >
                     ✓
                   </Avatar>
-                  <Box>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography
+                      variant="subtitle1"
+                      sx={{ fontWeight: 600, wordBreak: 'break-word' }}
+                    >
                       {feature.title}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)' }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}
+                    >
                       {feature.desc}
                     </Typography>
                   </Box>
@@ -231,10 +283,13 @@ const Home: React.FC = () => {
                     fontWeight: 600
                   }}
                 />
-                <Typography variant="h5" sx={{ fontWeight: 700, mb: 1.5 }}>
+                <Typography
+                  variant="h5"
+                  sx={{ fontWeight: 700, mb: 1.5, wordBreak: 'break-word', hyphens: 'auto' }}
+                >
                   {item.title}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
                   {item.desc}
                 </Typography>
               </CardContent>
@@ -243,9 +298,21 @@ const Home: React.FC = () => {
         ))}
       </Grid>
 
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 2
+        }}
+      >
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
+          <Typography
+            variant="h4"
+            sx={{ fontWeight: 700, wordBreak: 'break-word', hyphens: 'auto' }}
+          >
             Öne Çıkan Ürünler
           </Typography>
           <Typography variant="body2" color="text.secondary">

@@ -80,12 +80,32 @@ const Products: React.FC = () => {
           <Chip
             label="Topluluğun en sevdiği ürünler"
             color="primary"
-            sx={{ alignSelf: 'flex-start', color: '#fff' }}
+            sx={{
+              alignSelf: 'flex-start',
+              color: '#fff',
+              lineHeight: 1.3,
+              whiteSpace: 'normal',
+              px: 2,
+              py: 0.75,
+              maxWidth: { xs: '100%', sm: 320 }
+            }}
           />
-          <Typography variant="h3" sx={{ fontWeight: 700 }}>
+          <Typography
+            variant="h3"
+            sx={{
+              fontWeight: 700,
+              wordBreak: 'break-word',
+              hyphens: 'auto',
+              fontSize: { xs: '2.1rem', md: '2.75rem' }
+            }}
+          >
             Ürünleri keşfet, avantajlı sepete katıl
           </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 540 }}>
+          <Typography
+            variant="body1"
+            color="text.secondary"
+            sx={{ maxWidth: 540, lineHeight: 1.6 }}
+          >
             Kategorilere göre filtrele, aradığın ürünü saniyeler içinde bul ve ortak
             sepete ekleyerek toptan fiyatların keyfini çıkar.
           </Typography>
@@ -133,7 +153,7 @@ const Products: React.FC = () => {
               <Stack
                 direction={{ xs: 'row', md: 'column' }}
                 spacing={2}
-                sx={{ height: '100%', justifyContent: 'center' }}
+                sx={{ height: '100%', justifyContent: 'center', flexWrap: 'wrap', rowGap: 1.5 }}
               >
                 <Chip
                   label={`${products.length} sonuç`}
@@ -141,7 +161,10 @@ const Products: React.FC = () => {
                     bgcolor: 'secondary.main',
                     color: 'primary.dark',
                     fontWeight: 600,
-                    borderRadius: 12
+                    borderRadius: 12,
+                    px: 2,
+                    py: 0.75,
+                    whiteSpace: 'normal'
                   }}
                 />
               </Stack>
@@ -150,8 +173,16 @@ const Products: React.FC = () => {
         </Paper>
       </Box>
 
-      <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        spacing={2}
+        sx={{ mb: 3, flexWrap: 'wrap', rowGap: 1.5 }}
+      >
+        <Typography
+          variant="h5"
+          sx={{ fontWeight: 700, wordBreak: 'break-word', hyphens: 'auto' }}
+        >
           Sonuçlar
         </Typography>
         <Divider flexItem />

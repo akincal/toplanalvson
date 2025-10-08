@@ -110,7 +110,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
               left: 28,
               bgcolor: 'secondary.main',
               color: 'primary.dark',
-              fontWeight: 600
+              fontWeight: 600,
+              maxWidth: '75%',
+              lineHeight: 1.3,
+              whiteSpace: 'normal'
             }}
           />
         </Box>
@@ -125,15 +128,39 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
           }}
         >
           <Stack spacing={1}>
-            <Typography variant="subtitle2" color="primary" sx={{ fontWeight: 600 }}>
+            <Typography
+              variant="subtitle2"
+              color="primary"
+              sx={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+            >
               {product.category_name || 'Popüler Ürün'}
             </Typography>
             <Tooltip title={product.description || ''} arrow disableHoverListener={!product.description}>
-              <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 700,
+                  lineHeight: 1.25,
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden'
+                }}
+              >
                 {product.name}
               </Typography>
             </Tooltip>
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{
+                lineHeight: 1.6,
+                display: '-webkit-box',
+                WebkitLineClamp: 3,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden'
+              }}
+            >
               {product.description || 'Toplu alımlarda avantajlı fiyatla hemen sipariş ver.'}
             </Typography>
           </Stack>
@@ -146,7 +173,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
               bgcolor: 'rgba(93,62,188,0.08)',
               borderRadius: 16,
               px: 2.5,
-              py: 1.5
+              py: 1.5,
+              gap: 2,
+              flexWrap: 'wrap'
             }}
           >
             <Stack spacing={0.5}>
@@ -174,11 +203,19 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
               p: 2
             }}
           >
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                mb: 1,
+                flexWrap: 'wrap',
+                gap: 1
+              }}
+            >
+              <Typography variant="body2" sx={{ fontWeight: 600, wordBreak: 'break-word' }}>
                 İlerleme: {formattedCurrent}/{formattedTarget}
               </Typography>
-              <Typography variant="body2" color="primary">
+              <Typography variant="body2" color="primary" sx={{ fontWeight: 600 }}>
                 %{clampedProgress.toFixed(1)}
               </Typography>
             </Box>

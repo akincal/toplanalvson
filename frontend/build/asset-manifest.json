@@ -1,11 +1,11 @@
 {
   "files": {
-    "main.js": "/static/js/main.7dc73d71.js",
+    "main.js": "/static/js/main.f7a5d8d8.js",
     "static/media/toplanal_taslak.png": "/static/media/toplanal_taslak.e300724b2af51f062f26.png",
     "index.html": "/index.html",
-    "main.7dc73d71.js.map": "/static/js/main.7dc73d71.js.map"
+    "main.f7a5d8d8.js.map": "/static/js/main.f7a5d8d8.js.map"
   },
   "entrypoints": [
-    "static/js/main.7dc73d71.js"
+    "static/js/main.f7a5d8d8.js"
   ]
 }

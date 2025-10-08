@@ -104,6 +104,24 @@ export class ProductService {
     }
   }
 
+  static async updateProductImage(productId: number, imageUrl: string): Promise<Product | null> {
+    const client = await pool.connect();
+    try {
+      const result = await client.query(
+        'UPDATE products SET image_url = $1, updated_at = CURRENT_TIMESTAMP WHERE product_id = $2 RETURNING product_id',
+        [imageUrl, productId]
+      );
+
+      if (result.rowCount === 0) {
+        return null;
+      }
+
+      return this.getProductById(productId);
+    } finally {
+      client.release();
+    }
+  }
+
   static async getProductsWithActiveCarts(): Promise<any[]> {
     const client = await pool.connect();
     try {

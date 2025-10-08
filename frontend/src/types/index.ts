@@ -95,3 +95,9 @@ export interface RegisterData {
   last_name: string;
   phone?: string;
 }
+
+export interface ProductImageUploadResult {
+  image_url: string;
+  object_key: string;
+  product: Product;
+}

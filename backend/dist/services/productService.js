@@ -100,6 +100,19 @@ class ProductService {
             client.release();
         }
     }
+    static async updateProductImage(productId, imageUrl) {
+        const client = await database_1.default.connect();
+        try {
+            const result = await client.query('UPDATE products SET image_url = $1, updated_at = CURRENT_TIMESTAMP WHERE product_id = $2 RETURNING product_id', [imageUrl, productId]);
+            if (result.rowCount === 0) {
+                return null;
+            }
+            return this.getProductById(productId);
+        }
+        finally {
+            client.release();
+        }
+    }
     static async getProductsWithActiveCarts() {
         const client = await database_1.default.connect();
         try {
