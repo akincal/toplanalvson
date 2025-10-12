@@ -27,13 +27,13 @@ export class AuthService {
       const result = await client.query(
         `INSERT INTO users (email, password, first_name, last_name, phone) 
          VALUES ($1, $2, $3, $4, $5) 
-         RETURNING user_id, email, first_name, last_name, phone, created_at, updated_at`,
+         RETURNING user_id, email, first_name, last_name, phone, is_admin, created_at, updated_at`,
         [userData.email, hashedPassword, userData.first_name, userData.last_name, normalizedPhone]
       );
 
       const user = result.rows[0];
       const token = jwt.sign(
-        { user_id: user.user_id, email: user.email } as JWTPayload,
+        { user_id: user.user_id, email: user.email, is_admin: user.is_admin } as JWTPayload,
         process.env.JWT_SECRET || 'your_jwt_secret_key_here',
         { expiresIn: '24h' }
       );
@@ -64,7 +64,7 @@ export class AuthService {
       }
 
       const token = jwt.sign(
-        { user_id: user.user_id, email: user.email } as JWTPayload,
+        { user_id: user.user_id, email: user.email, is_admin: user.is_admin } as JWTPayload,
         process.env.JWT_SECRET || 'your_jwt_secret_key_here',
         { expiresIn: '24h' }
       );
@@ -80,7 +80,7 @@ export class AuthService {
     const client = await pool.connect();
     try {
       const result = await client.query(
-        'SELECT user_id, email, first_name, last_name, phone, created_at, updated_at FROM users WHERE user_id = $1',
+        'SELECT user_id, email, first_name, last_name, phone, is_admin, created_at, updated_at FROM users WHERE user_id = $1',
         [userId]
       );
 

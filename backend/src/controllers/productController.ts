@@ -2,7 +2,6 @@ import { Request, Response } from 'express';
 import type { Express } from 'express';
 import { ProductService } from '../services/productService';
 import { ApiResponse } from '../types';
-import { CloudflareStorage } from '../services/cloudflareService';
 
 export class ProductController {
   static async getAllProducts(req: Request, res: Response) {
@@ -92,15 +91,115 @@ export class ProductController {
     }
   }
 
-  static async uploadProductImage(req: Request, res: Response) {
-    if (!CloudflareStorage.isConfigured()) {
+  static async createProduct(req: Request, res: Response) {
+    try {
+      const product = await ProductService.createProduct({
+        name: req.body.name,
+        description: req.body.description,
+        category_id: req.body.category_id,
+        regular_price: req.body.regular_price,
+        wholesale_price: req.body.wholesale_price,
+        minimum_order_quantity: req.body.minimum_order_quantity,
+        stock_quantity: req.body.stock_quantity
+      });
+
+      const response: ApiResponse = {
+        success: true,
+        data: product
+      };
+
+      res.status(201).json(response);
+    } catch (error) {
+      console.error('Failed to create product:', error);
       const response: ApiResponse = {
         success: false,
-        error: 'Image storage is not configured'
+        error: 'Failed to create product'
       };
-      return res.status(503).json(response);
+      res.status(500).json(response);
+    }
+  }
+
+  static async updateProduct(req: Request, res: Response) {
+    const productId = parseInt(req.params.id, 10);
+    if (Number.isNaN(productId)) {
+      const response: ApiResponse = {
+        success: false,
+        error: 'Invalid product id'
+      };
+      return res.status(400).json(response);
     }
 
+    try {
+      const updatedProduct = await ProductService.updateProduct(productId, req.body);
+
+      if (!updatedProduct) {
+        const response: ApiResponse = {
+          success: false,
+          error: 'Product not found'
+        };
+        return res.status(404).json(response);
+      }
+
+      const response: ApiResponse = {
+        success: true,
+        data: updatedProduct
+      };
+
+      res.json(response);
+    } catch (error) {
+      console.error('Failed to update product:', error);
+      const response: ApiResponse = {
+        success: false,
+        error: 'Failed to update product'
+      };
+      res.status(500).json(response);
+    }
+  }
+
+  static async deleteProduct(req: Request, res: Response) {
+    const productId = parseInt(req.params.id, 10);
+    if (Number.isNaN(productId)) {
+      const response: ApiResponse = {
+        success: false,
+        error: 'Invalid product id'
+      };
+      return res.status(400).json(response);
+    }
+
+    try {
+      const deleted = await ProductService.deleteProduct(productId);
+
+      if (!deleted) {
+        const response: ApiResponse = {
+          success: false,
+          error: 'Product not found'
+        };
+        return res.status(404).json(response);
+      }
+
+      const response: ApiResponse = {
+        success: true,
+        data: { product_id: productId }
+      };
+
+      res.json(response);
+    } catch (error: any) {
+      console.error('Failed to delete product:', error);
+
+      const message =
+        error && typeof error === 'object' && 'code' in error && error.code === '23503'
+          ? 'Product cannot be deleted while it is referenced by other records'
+          : 'Failed to delete product';
+
+      const response: ApiResponse = {
+        success: false,
+        error: message
+      };
+      res.status(500).json(response);
+    }
+  }
+
+  static async uploadProductImage(req: Request, res: Response) {
     const productId = parseInt(req.params.id, 10);
     if (Number.isNaN(productId)) {
       const response: ApiResponse = {
@@ -121,9 +220,14 @@ export class ProductController {
     }
 
     try {
-      const product = await ProductService.getProductById(productId);
+      const updatedProduct = await ProductService.updateProductImage(
+        productId,
+        file.buffer,
+        file.mimetype,
+        file.originalname
+      );
 
-      if (!product) {
+      if (!updatedProduct) {
         const response: ApiResponse = {
           success: false,
           error: 'Product not found'
@@ -131,40 +235,13 @@ export class ProductController {
         return res.status(404).json(response);
       }
 
-      const previousObjectKey = CloudflareStorage.deriveObjectKeyFromUrl(product.image_url);
-      const { objectKey, url } = await CloudflareStorage.uploadProductImage(
-        productId,
-        file.buffer,
-        file.mimetype,
-        file.originalname
-      );
-
-      const updatedProduct = await ProductService.updateProductImage(productId, url);
-
-      if (!updatedProduct) {
-        await CloudflareStorage.deleteObject(objectKey).catch((deleteError) => {
-          console.error('Failed to roll back uploaded image:', deleteError);
-        });
-
-        const response: ApiResponse = {
-          success: false,
-          error: 'Failed to update product image'
-        };
-        return res.status(500).json(response);
-      }
-
-      if (previousObjectKey && previousObjectKey !== objectKey) {
-        CloudflareStorage.deleteObject(previousObjectKey).catch((deleteError) => {
-          console.error('Failed to remove previous product image:', deleteError);
-        });
-      }
-
       const response: ApiResponse = {
         success: true,
         data: {
-          image_url: url,
-          object_key: objectKey,
-          product: updatedProduct
+          product: updatedProduct,
+          image_url: updatedProduct.image_url,
+          image_base64: updatedProduct.image_base64,
+          image_mime_type: updatedProduct.image_mime_type
         }
       };
 
@@ -174,7 +251,7 @@ export class ProductController {
 
       const response: ApiResponse = {
         success: false,
-        error: 'Failed to upload product image'
+        error: error instanceof Error ? error.message : 'Failed to upload product image'
       };
       res.status(500).json(response);
     }

@@ -75,6 +75,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
       : 'default';
   const formattedCurrent = currentQuantityRaw.toLocaleString('tr-TR');
   const formattedTarget = targetQuantity > 0 ? targetQuantity.toLocaleString('tr-TR') : '—';
+  const imageSrc = product.image_url
+    ? product.image_url
+    : product.image_base64
+      ? `data:${product.image_mime_type || 'image/jpeg'};base64,${product.image_base64}`
+      : '/placeholder-image.jpg';
 
   return (
     <>
@@ -86,17 +91,18 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
           background:
             'linear-gradient(180deg, rgba(93,62,188,0.12) 0%, rgba(255,255,255,0.95) 45%)',
           border: '1px solid rgba(93,62,188,0.08)',
-          position: 'relative'
+          position: 'relative',
+          borderRadius: 10
         }}
       >
         <Box sx={{ position: 'relative', px: 2, pt: 2 }}>
           <CardMedia
             component="img"
             height="210"
-            image={product.image_url || '/placeholder-image.jpg'}
+            image={imageSrc}
             alt={product.name}
             sx={{
-              borderRadius: 20,
+              borderRadius: 8,
               objectFit: 'cover',
               boxShadow: '0 18px 35px -18px rgba(31,31,61,0.35)'
             }}
@@ -171,7 +177,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
               alignItems: 'center',
               justifyContent: 'space-between',
               bgcolor: 'rgba(93,62,188,0.08)',
-              borderRadius: 16,
+              borderRadius: 8,
               px: 2.5,
               py: 1.5,
               gap: 2,
@@ -199,7 +205,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
           <Box
             sx={{
               bgcolor: 'rgba(122,91,239,0.08)',
-              borderRadius: 14,
+              borderRadius: 8,
               p: 2
             }}
           >
@@ -224,9 +230,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
               value={clampedProgress}
               sx={{
                 height: 8,
-                borderRadius: 10,
+                borderRadius: 4,
                 '& .MuiLinearProgress-bar': {
-                  borderRadius: 10,
+                  borderRadius: 4,
                   backgroundColor: 'primary.main'
                 }
               }}
@@ -247,7 +253,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
             disabled={loading}
             sx={{
               mt: 'auto',
-              borderRadius: 16,
+              borderRadius: 8,
               fontSize: '1rem'
             }}
           >

@@ -143,6 +143,9 @@ export class CartService {
       const cart = cartResult.rows[0];
       return {
         ...cart,
+        image_url: cart.image_url ?? undefined,
+        image_base64: undefined,
+        image_mime_type: undefined,
         product: {
           product_id: cart.product_id,
           name: cart.product_name,
@@ -152,7 +155,9 @@ export class CartService {
           wholesale_price: cart.wholesale_price,
           minimum_order_quantity: cart.minimum_order_quantity,
           stock_quantity: cart.stock_quantity,
-          image_url: cart.image_url,
+          image_url: cart.image_url ?? undefined,
+          image_base64: undefined,
+          image_mime_type: undefined,
           created_at: cart.product_created_at,
           updated_at: cart.product_updated_at
         },

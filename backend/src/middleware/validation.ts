@@ -37,6 +37,26 @@ export const createOrderSchema = Joi.object({
   shipping_address_id: Joi.number().integer().positive().required()
 });
 
+export const createProductSchema = Joi.object({
+  name: Joi.string().min(2).max(255).required(),
+  description: Joi.string().allow('', null).optional(),
+  category_id: Joi.number().integer().positive().required(),
+  regular_price: Joi.number().positive().required(),
+  wholesale_price: Joi.number().positive().required(),
+  minimum_order_quantity: Joi.number().integer().positive().required(),
+  stock_quantity: Joi.number().integer().min(0).required()
+});
+
+export const updateProductSchema = Joi.object({
+  name: Joi.string().min(2).max(255).optional(),
+  description: Joi.string().allow('', null).optional(),
+  category_id: Joi.number().integer().positive().optional(),
+  regular_price: Joi.number().positive().optional(),
+  wholesale_price: Joi.number().positive().optional(),
+  minimum_order_quantity: Joi.number().integer().positive().optional(),
+  stock_quantity: Joi.number().integer().min(0).optional()
+}).min(1);
+
 export const addressSchema = Joi.object({
   title: Joi.string().min(2).max(50).required(),
   full_address: Joi.string().min(10).required(),

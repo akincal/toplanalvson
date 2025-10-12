@@ -5,6 +5,7 @@ export interface User {
   first_name: string;
   last_name: string;
   phone?: string;
+  is_admin: boolean;
   created_at: Date;
   updated_at: Date;
 }
@@ -28,6 +29,8 @@ export interface Product {
   minimum_order_quantity: number;
   stock_quantity: number;
   image_url?: string;
+  image_base64?: string;
+  image_mime_type?: string;
   created_at: Date;
   updated_at: Date;
   current_cart_quantity?: number;
@@ -84,6 +87,7 @@ export interface Address {
 export interface JWTPayload {
   user_id: number;
   email: string;
+  is_admin: boolean;
 }
 
 export interface ApiResponse<T = any> {
@@ -104,4 +108,7 @@ export interface CartWithProduct extends SharedCart {
     quantity: number;
     added_at: Date;
   }>;
+  image_url?: string;
+  image_base64?: string;
+  image_mime_type?: string;
 }

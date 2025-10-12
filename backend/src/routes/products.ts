@@ -2,7 +2,8 @@ import { Router } from 'express';
 import type { RequestHandler } from 'express';
 import multer from 'multer';
 import { ProductController } from '../controllers/productController';
-import { authenticateToken, optionalAuth } from '../middleware/auth';
+import { authenticateToken, optionalAuth, requireAdmin } from '../middleware/auth';
+import { validateRequest, createProductSchema, updateProductSchema } from '../middleware/validation';
 
 const MAX_PRODUCT_IMAGE_SIZE = parseInt(
   process.env.MAX_PRODUCT_IMAGE_SIZE || `${5 * 1024 * 1024}`,
@@ -53,6 +54,27 @@ router.get('/', optionalAuth, ProductController.getAllProducts);
 router.get('/categories', ProductController.getAllCategories);
 router.get('/with-active-carts', ProductController.getProductsWithActiveCarts);
 router.get('/:id', optionalAuth, ProductController.getProductById);
-router.post('/:id/image', authenticateToken, handleProductImageUpload, ProductController.uploadProductImage);
+router.post(
+  '/',
+  authenticateToken,
+  requireAdmin,
+  validateRequest(createProductSchema),
+  ProductController.createProduct
+);
+router.put(
+  '/:id',
+  authenticateToken,
+  requireAdmin,
+  validateRequest(updateProductSchema),
+  ProductController.updateProduct
+);
+router.delete('/:id', authenticateToken, requireAdmin, ProductController.deleteProduct);
+router.post(
+  '/:id/image',
+  authenticateToken,
+  requireAdmin,
+  handleProductImageUpload,
+  ProductController.uploadProductImage
+);
 
 export default router;

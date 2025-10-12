@@ -49,6 +49,8 @@ services:
       - CLOUDFLARE_R2_ENDPOINT=${CLOUDFLARE_R2_ENDPOINT:-}
       - CLOUDFLARE_R2_REGION=${CLOUDFLARE_R2_REGION:-auto}
       - MAX_PRODUCT_IMAGE_SIZE=${MAX_PRODUCT_IMAGE_SIZE:-5242880}
+      - LOCAL_UPLOADS_DIR=${LOCAL_UPLOADS_DIR:-/app/uploads}
+      - PUBLIC_IMAGE_BASE_URL=${PUBLIC_IMAGE_BASE_URL:-http://localhost}
     command: sh -c "npm install && npm run dev"
     volumes:
       - ./backend:/app

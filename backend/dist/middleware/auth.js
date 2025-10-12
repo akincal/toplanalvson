@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.optionalAuth = exports.authenticateToken = void 0;
+exports.requireAdmin = exports.optionalAuth = exports.authenticateToken = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
@@ -35,4 +35,11 @@ const optionalAuth = (req, res, next) => {
     next();
 };
 exports.optionalAuth = optionalAuth;
+const requireAdmin = (req, res, next) => {
+    if (!req.user || !req.user.is_admin) {
+        return res.status(403).json({ success: false, error: 'Admin privileges required' });
+    }
+    next();
+};
+exports.requireAdmin = requireAdmin;
 //# sourceMappingURL=auth.js.map

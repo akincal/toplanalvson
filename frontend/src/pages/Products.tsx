@@ -68,24 +68,24 @@ const Products: React.FC = () => {
         sx={{
           mb: { xs: 5, md: 7 },
           background:
-            'linear-gradient(120deg, rgba(93,62,188,0.14) 0%, rgba(255,209,0,0.08) 100%)',
-          borderRadius: 28,
+            'linear-gradient(135deg, rgba(91,58,230,0.18) 0%, rgba(255,184,0,0.12) 100%)',
+          borderRadius: 14,
           px: { xs: 3, md: 5 },
           py: { xs: 4, md: 6 },
-          border: '1px solid rgba(93,62,188,0.08)',
-          boxShadow: '0 18px 38px -28px rgba(31,31,61,0.35)'
+          border: '1px solid rgba(91,58,230,0.1)',
+          boxShadow: '0 20px 40px -25px rgba(63,39,181,0.28)'
         }}
       >
         <Stack spacing={1.5} sx={{ mb: 4 }}>
           <Chip
-            label="Topluluğun en sevdiği ürünler"
+            label="Toplanal vitrinindeki ürünler"
             color="primary"
             sx={{
               alignSelf: 'flex-start',
               color: '#fff',
               lineHeight: 1.3,
               whiteSpace: 'normal',
-              px: 2,
+              px: 2.5,
               py: 0.75,
               maxWidth: { xs: '100%', sm: 320 }
             }}
@@ -106,8 +106,8 @@ const Products: React.FC = () => {
             color="text.secondary"
             sx={{ maxWidth: 540, lineHeight: 1.6 }}
           >
-            Kategorilere göre filtrele, aradığın ürünü saniyeler içinde bul ve ortak
-            sepete ekleyerek toptan fiyatların keyfini çıkar.
+            Kategorilere göre filtrele, aradığın ürünü saniyeler içinde bul ve toplulukla aynı sepete
+            ekleyerek toptan fiyatların keyfini paylaş.
           </Typography>
         </Stack>
 
@@ -115,9 +115,10 @@ const Products: React.FC = () => {
           elevation={0}
           sx={{
             p: { xs: 3, md: 4 },
-            borderRadius: 24,
-            border: '1px solid rgba(93,62,188,0.1)',
-            backdropFilter: 'blur(8px)'
+            borderRadius: 10,
+            border: '1px solid rgba(91,58,230,0.12)',
+            backdropFilter: 'blur(8px)',
+            backgroundColor: 'rgba(255,255,255,0.92)'
           }}
         >
           <Grid container spacing={3}>
@@ -128,17 +129,17 @@ const Products: React.FC = () => {
                 variant="outlined"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                InputProps={{ sx: { borderRadius: 14 } }}
+                InputProps={{ sx: { borderRadius: 8 } }}
               />
             </Grid>
             <Grid item xs={12} md={4}>
               <FormControl fullWidth>
-                <InputLabel sx={{ borderRadius: 14 }}>Kategori</InputLabel>
+                <InputLabel>Kategori</InputLabel>
                 <Select
                   value={selectedCategory}
                   label="Kategori"
                   onChange={(e) => setSelectedCategory(e.target.value as number | '')}
-                  sx={{ borderRadius: 14 }}
+                  sx={{ borderRadius: 8 }}
                 >
                   <MenuItem value="">Tüm Kategoriler</MenuItem>
                   {categories.map((category) => (
@@ -161,7 +162,7 @@ const Products: React.FC = () => {
                     bgcolor: 'secondary.main',
                     color: 'primary.dark',
                     fontWeight: 600,
-                    borderRadius: 12,
+                    borderRadius: 999,
                     px: 2,
                     py: 0.75,
                     whiteSpace: 'normal'
@@ -206,7 +207,7 @@ const Products: React.FC = () => {
             mt: 5,
             p: 5,
             textAlign: 'center',
-            borderRadius: 24,
+            borderRadius: 12,
             border: '1px dashed rgba(93,62,188,0.2)',
             backgroundColor: 'rgba(93,62,188,0.04)'
           }}

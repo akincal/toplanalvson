@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
-import { ApiResponse, User, Product, Category, CartWithProduct, RegisterData, ProductWithCart, ProductImageUploadResult } from '../types';
+import { ApiResponse, User, Product, Category, CartWithProduct, RegisterData, ProductWithCart, ProductImageUploadResult, ProductInput, ProductUpdateInput } from '../types';
 
 class ApiService {
   private api: AxiosInstance;
@@ -108,6 +108,20 @@ class ApiService {
     return response.data.data!;
   }
 
+  async createProduct(payload: ProductInput): Promise<Product> {
+    const response: AxiosResponse<ApiResponse<Product>> = await this.api.post('/products', payload);
+    return this.normalizeProduct(response.data.data);
+  }
+
+  async updateProduct(productId: number, payload: ProductUpdateInput): Promise<Product> {
+    const response: AxiosResponse<ApiResponse<Product>> = await this.api.put(`/products/${productId}`, payload);
+    return this.normalizeProduct(response.data.data);
+  }
+
+  async deleteProduct(productId: number): Promise<void> {
+    await this.api.delete(`/products/${productId}`);
+  }
+
   async getProductsWithActiveCarts(): Promise<ProductWithCart[]> {
     const response: AxiosResponse<ApiResponse<ProductWithCart[]>> = await this.api.get('/products/with-active-carts');
     return response.data.data?.map(this.normalizeProductWithCart) ?? [];
@@ -149,14 +163,14 @@ class ApiService {
       }
     );
 
-    if (response.data.data?.product) {
+    const payload = response.data.data!;
+    if (payload.product) {
       return {
-        ...response.data.data,
-        product: this.normalizeProduct(response.data.data.product),
+        ...payload,
+        product: this.normalizeProduct(payload.product),
       };
     }
-
-    return response.data.data!;
+    return payload;
   }
 }
 

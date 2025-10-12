@@ -125,6 +125,8 @@ docker-compose up -d
 - İhtiyaç halinde `CLOUDFLARE_R2_FOLDER_PREFIX` ile bucket içinde kullanılacak klasör yolunu özelleştirebilirsiniz (varsayılan `products/...`).
 - Docker Compose kullanıyorsanız, `backend/.env` dosyasını oluşturup bilgileri buraya girin; `docker-compose.yml` içindeki `env_file` ayarı sayesinde backend konteyneri bu değerleri otomatik yükler.
 - Yeni endpoint: `POST /api/products/:id/image` çağrısında `multipart/form-data` içerisinde `image` alanını gönderin. Başarılı yüklemede Cloudflare'a aktarılan görsel URL'i veritabanında saklanır, önceki görsel (varsa) temizlenir.
+- Cloudflare yapılandırılmadığında backend otomatik olarak `uploads/` klasörüne yerel dosya kaydı yapar ve API yanıtlarında görsel yolu `/uploads/...` olarak döner. Nginx konfigürasyonu bu yolu backend'e proxy'ler, böylece frontend ile aynı origin üzerinden erişilebilir.
+- Varsayılan yerel klasör `uploads/` olup `LOCAL_UPLOADS_DIR` değişkeniyle özelleştirilebilir; bu klasör `app.use('/uploads', ...)` aracılığıyla backend'den statik olarak servis edilir.
 
 ## Proje Yapısı
 
