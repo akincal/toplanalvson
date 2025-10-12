@@ -41,3 +41,10 @@ export const optionalAuth = (req: Request, res: Response, next: NextFunction) =>
   }
   next();
 };
+
+export const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
+  if (!req.user || !req.user.is_admin) {
+    return res.status(403).json({ success: false, error: 'Admin privileges required' });
+  }
+  next();
+};

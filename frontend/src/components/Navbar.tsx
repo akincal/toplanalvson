@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AppBar,
   Toolbar,
@@ -16,13 +16,92 @@ import {
   Person,
   Logout,
 } from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import logoImg from '../assets/toplanal_taslak.png';
 
 const Navbar: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useAuth();
+  const buttonsContainerRef = useRef<HTMLDivElement | null>(null);
+  const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, opacity: 0 });
+
+  const navItems = useMemo(() => {
+    const base = [
+      {
+        label: 'Ana Sayfa',
+        path: '/',
+        matches: (pathname: string) => pathname === '/'
+      },
+      {
+        label: 'Ürünler',
+        path: '/products',
+        matches: (pathname: string) => pathname === '/products' || pathname.startsWith('/products/')
+      },
+      {
+        label: 'Aktif Sepetler',
+        path: '/active-carts',
+        matches: (pathname: string) =>
+          pathname === '/active-carts' || pathname.startsWith('/active-carts')
+      }
+    ];
+
+    if (user?.is_admin) {
+      base.push({
+        label: 'Yönetim',
+        path: '/admin',
+        matches: (pathname: string) => pathname.startsWith('/admin')
+      });
+    }
+
+    return base;
+  }, [user?.is_admin]);
+
+  const activeItem = useMemo(
+    () => navItems.find((item) => item.matches(location.pathname)),
+    [location.pathname, navItems]
+  );
+
+  const updateIndicator = useCallback(() => {
+    if (!activeItem) {
+      setIndicator((prev) => ({ ...prev, opacity: 0 }));
+      return;
+    }
+
+    const container = buttonsContainerRef.current;
+    const activeButton = buttonRefs.current[activeItem.path];
+
+    if (!container || !activeButton) {
+      setIndicator((prev) => ({ ...prev, opacity: 0 }));
+      return;
+    }
+
+    const containerRect = container.getBoundingClientRect();
+    const buttonRect = activeButton.getBoundingClientRect();
+    const width = buttonRect.width;
+
+    if (!width) {
+      setIndicator((prev) => ({ ...prev, opacity: 0 }));
+      return;
+    }
+
+    setIndicator({
+      left: buttonRect.left - containerRect.left,
+      width,
+      opacity: 1
+    });
+  }, [activeItem]);
+
+  useLayoutEffect(() => {
+    updateIndicator();
+  }, [updateIndicator]);
+
+  useLayoutEffect(() => {
+    window.addEventListener('resize', updateIndicator);
+    return () => window.removeEventListener('resize', updateIndicator);
+  }, [updateIndicator]);
 
   const handleLogout = () => {
     logout();
@@ -35,13 +114,13 @@ const Navbar: React.FC = () => {
         <AppBar
           position="static"
           color="transparent"
-          sx={{ borderRadius: 999, background: 'transparent' }}
+          sx={{ borderRadius: 12, background: 'transparent' }}
         >
           <Toolbar
             sx={{
               px: { xs: 2, md: 3 },
               py: 1.5,
-              borderRadius: 999,
+              borderRadius: 12,
               background:
                 'linear-gradient(90deg, rgba(93,62,188,0.95) 0%, rgba(122,91,239,0.95) 100%)',
               boxShadow: '0 20px 40px -18px rgba(93, 62, 188, 0.45)'
@@ -62,7 +141,7 @@ const Navbar: React.FC = () => {
                   bgcolor: '#fff',
                   width: 52,
                   height: 52,
-                  borderRadius: 20,
+                  borderRadius: 10,
                   p: 0.5,
                   boxShadow: '0 10px 18px -12px rgba(31,31,61,0.55)',
                   '& img': {
@@ -80,33 +159,57 @@ const Navbar: React.FC = () => {
               </Box>
             </Stack>
 
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{ alignItems: 'center', display: { xs: 'none', md: 'flex' } }}
+            <Box
+              ref={buttonsContainerRef}
+              sx={{
+                position: 'relative',
+                display: { xs: 'none', md: 'flex' },
+                alignItems: 'center',
+                gap: 1,
+                px: 0.5
+              }}
             >
-              <Button
-                color="secondary"
-                variant="contained"
-                onClick={() => navigate('/')}
-              >
-                Ana Sayfa
-              </Button>
-              <Button
-                variant="text"
-                sx={{ color: '#fff' }}
-                onClick={() => navigate('/products')}
-              >
-                Ürünler
-              </Button>
-              <Button
-                variant="text"
-                sx={{ color: '#fff' }}
-                onClick={() => navigate('/active-carts')}
-              >
-                Aktif Sepetler
-              </Button>
-            </Stack>
+              <Box
+                sx={{
+                  position: 'absolute',
+                  top: 4,
+                  bottom: 4,
+                  borderRadius: 8,
+                  backgroundColor: 'secondary.main',
+                  transition: 'transform 0.3s ease, width 0.3s ease, opacity 0.2s ease',
+                  transform: `translateX(${indicator.left}px)`,
+                  width: indicator.width,
+                  opacity: indicator.opacity,
+                  pointerEvents: 'none'
+                }}
+              />
+              {navItems.map((item) => {
+                const isActive = item.path === activeItem?.path;
+                return (
+                  <Button
+                    key={item.path}
+                    ref={(el) => {
+                      buttonRefs.current[item.path] = el;
+                    }}
+                    onClick={() => navigate(item.path)}
+                    color="inherit"
+                    disableRipple
+                    sx={{
+                      color: isActive ? 'primary.dark' : '#fff',
+                      fontWeight: 600,
+                      px: 2,
+                      py: 0.75,
+                      borderRadius: 8,
+                      textTransform: 'none',
+                      zIndex: 1,
+                      transition: 'color 0.2s ease'
+                    }}
+                  >
+                    {item.label}
+                  </Button>
+                );
+              })}
+            </Box>
 
             <Stack
               direction="row"
@@ -141,6 +244,15 @@ const Navbar: React.FC = () => {
                   >
                     {user.first_name}
                   </Button>
+                  {user.is_admin && (
+                    <Button
+                      variant="contained"
+                      color="secondary"
+                      onClick={() => navigate('/admin')}
+                    >
+                      Admin Paneli
+                    </Button>
+                  )}
                   
                   <IconButton
                     sx={{

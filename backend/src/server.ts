@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import dotenv from 'dotenv';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
+import path from 'path';
 
 import routes from './routes';
 import pool from './config/database';
@@ -47,12 +48,18 @@ const io = new Server(server, {
 
 const PORT = process.env.PORT || 3001;
 
+const uploadsDir =
+  process.env.LOCAL_UPLOADS_DIR
+    ? path.resolve(process.env.LOCAL_UPLOADS_DIR)
+    : path.resolve(process.cwd(), 'uploads');
+
 app.use(helmet());
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 app.use(morgan('combined'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(uploadsDir));
 
 app.use('/api', routes);
 

@@ -21,9 +21,9 @@ class AuthService {
             const hashedPassword = await bcryptjs_1.default.hash(userData.password, 10);
             const result = await client.query(`INSERT INTO users (email, password, first_name, last_name, phone) 
          VALUES ($1, $2, $3, $4, $5) 
-         RETURNING user_id, email, first_name, last_name, phone, created_at, updated_at`, [userData.email, hashedPassword, userData.first_name, userData.last_name, normalizedPhone]);
+         RETURNING user_id, email, first_name, last_name, phone, is_admin, created_at, updated_at`, [userData.email, hashedPassword, userData.first_name, userData.last_name, normalizedPhone]);
             const user = result.rows[0];
-            const token = jsonwebtoken_1.default.sign({ user_id: user.user_id, email: user.email }, process.env.JWT_SECRET || 'your_jwt_secret_key_here', { expiresIn: '24h' });
+            const token = jsonwebtoken_1.default.sign({ user_id: user.user_id, email: user.email, is_admin: user.is_admin }, process.env.JWT_SECRET || 'your_jwt_secret_key_here', { expiresIn: '24h' });
             return { user, token };
         }
         finally {
@@ -42,7 +42,7 @@ class AuthService {
             if (!isValidPassword) {
                 throw new Error('Invalid credentials');
             }
-            const token = jsonwebtoken_1.default.sign({ user_id: user.user_id, email: user.email }, process.env.JWT_SECRET || 'your_jwt_secret_key_here', { expiresIn: '24h' });
+            const token = jsonwebtoken_1.default.sign({ user_id: user.user_id, email: user.email, is_admin: user.is_admin }, process.env.JWT_SECRET || 'your_jwt_secret_key_here', { expiresIn: '24h' });
             const { password: _, ...userWithoutPassword } = user;
             return { user: userWithoutPassword, token };
         }
@@ -53,7 +53,7 @@ class AuthService {
     static async getUserById(userId) {
         const client = await database_1.default.connect();
         try {
-            const result = await client.query('SELECT user_id, email, first_name, last_name, phone, created_at, updated_at FROM users WHERE user_id = $1', [userId]);
+            const result = await client.query('SELECT user_id, email, first_name, last_name, phone, is_admin, created_at, updated_at FROM users WHERE user_id = $1', [userId]);
             return result.rows[0] || null;
         }
         finally {

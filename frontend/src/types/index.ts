@@ -4,6 +4,7 @@ export interface User {
   first_name: string;
   last_name: string;
   phone?: string;
+  is_admin: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -19,6 +20,8 @@ export interface Product {
   minimum_order_quantity: number;
   stock_quantity: number;
   image_url?: string;
+  image_base64?: string;
+  image_mime_type?: string;
   created_at: string;
   updated_at: string;
   current_cart_quantity?: number;
@@ -50,6 +53,8 @@ export interface CartWithProduct extends SharedCart {
   regular_price: number;
   wholesale_price: number;
   image_url?: string;
+  image_base64?: string;
+  image_mime_type?: string;
   user_quantity?: number;
   user_added_at?: string;
   participant_count?: number;
@@ -94,4 +99,23 @@ export interface RegisterData {
   first_name: string;
   last_name: string;
   phone?: string;
+}
+
+export interface ProductInput {
+  name: string;
+  description?: string;
+  category_id: number;
+  regular_price: number;
+  wholesale_price: number;
+  minimum_order_quantity: number;
+  stock_quantity: number;
+}
+
+export type ProductUpdateInput = Partial<ProductInput>;
+
+export interface ProductImageUploadResult {
+  image_url?: string;
+  image_base64?: string;
+  image_mime_type?: string;
+  product: Product;
 }

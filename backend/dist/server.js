@@ -11,6 +11,7 @@ const morgan_1 = __importDefault(require("morgan"));
 const dotenv_1 = __importDefault(require("dotenv"));
 const http_1 = require("http");
 const socket_io_1 = require("socket.io");
+const path_1 = __importDefault(require("path"));
 const routes_1 = __importDefault(require("./routes"));
 const database_1 = __importDefault(require("./config/database"));
 dotenv_1.default.config();
@@ -47,12 +48,16 @@ const io = new socket_io_1.Server(server, {
 });
 exports.io = io;
 const PORT = process.env.PORT || 3001;
+const uploadsDir = process.env.LOCAL_UPLOADS_DIR
+    ? path_1.default.resolve(process.env.LOCAL_UPLOADS_DIR)
+    : path_1.default.resolve(process.cwd(), 'uploads');
 app.use((0, helmet_1.default)());
 app.use((0, cors_1.default)(corsOptions));
 app.options('*', (0, cors_1.default)(corsOptions));
 app.use((0, morgan_1.default)('combined'));
 app.use(express_1.default.json({ limit: '10mb' }));
 app.use(express_1.default.urlencoded({ extended: true }));
+app.use('/uploads', express_1.default.static(uploadsDir));
 app.use('/api', routes_1.default);
 app.use((err, req, res, next) => {
     console.error(err.stack);

@@ -26,6 +26,8 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: ecommerce_backend
+    env_file:
+      - ./backend/.env
     depends_on:
       postgres:
         condition: service_healthy
@@ -39,6 +41,17 @@ services:
       - JWT_SECRET=your_jwt_secret_key_here
       - PORT=3001
       - FRONTEND_URL=http://localhost:3000
+      - CLOUDFLARE_ACCOUNT_ID=${CLOUDFLARE_ACCOUNT_ID:-}
+      - CLOUDFLARE_R2_ACCESS_KEY_ID=${CLOUDFLARE_R2_ACCESS_KEY_ID:-}
+      - CLOUDFLARE_R2_SECRET_ACCESS_KEY=${CLOUDFLARE_R2_SECRET_ACCESS_KEY:-}
+      - CLOUDFLARE_R2_BUCKET=${CLOUDFLARE_R2_BUCKET:-}
+      - CLOUDFLARE_R2_PUBLIC_BASE_URL=${CLOUDFLARE_R2_PUBLIC_BASE_URL:-}
+      - CLOUDFLARE_R2_ENDPOINT=${CLOUDFLARE_R2_ENDPOINT:-}
+      - CLOUDFLARE_R2_REGION=${CLOUDFLARE_R2_REGION:-auto}
+      - MAX_PRODUCT_IMAGE_SIZE=${MAX_PRODUCT_IMAGE_SIZE:-5242880}
+      - LOCAL_UPLOADS_DIR=${LOCAL_UPLOADS_DIR:-/app/uploads}
+      - PUBLIC_IMAGE_BASE_URL=${PUBLIC_IMAGE_BASE_URL:-http://localhost}
+    command: sh -c "npm install && npm run dev"
     volumes:
       - ./backend:/app
       - /app/node_modules

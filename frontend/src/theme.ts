@@ -4,36 +4,39 @@ const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#5D3EBC',
-      light: '#7a5bef',
-      dark: '#402889'
+      main: '#5B3AE6',
+      light: '#8770f2',
+      dark: '#3922a8'
     },
     secondary: {
-      main: '#FFD100',
-      light: '#FFE24D',
-      dark: '#E5BB00'
+      main: '#FFB800',
+      light: '#FFD454',
+      dark: '#C88E00'
     },
     background: {
-      default: '#F8F7FF',
+      default: '#F5F4FF',
       paper: '#FFFFFF'
     },
     text: {
       primary: '#1F1F3D',
-      secondary: '#52527A'
+      secondary: '#5C5C84'
     }
   },
   typography: {
     fontFamily: '"Poppins", "Roboto", "Helvetica", "Arial", sans-serif',
     h1: {
       fontWeight: 700,
-      letterSpacing: -0.5
+      letterSpacing: -0.5,
+      lineHeight: 1.1
     },
     h2: {
       fontWeight: 700,
-      letterSpacing: -0.3
+      letterSpacing: -0.3,
+      lineHeight: 1.15
     },
     h3: {
-      fontWeight: 600
+      fontWeight: 600,
+      letterSpacing: -0.2
     },
     h4: {
       fontWeight: 600
@@ -44,21 +47,27 @@ const theme = createTheme({
     }
   },
   shape: {
-    borderRadius: 18
+    borderRadius: 8
   },
   components: {
     MuiAppBar: {
       styleOverrides: {
         root: {
-          boxShadow: 'none'
+          boxShadow: 'none',
+          background: 'linear-gradient(90deg, rgba(91,58,230,0.95) 0%, rgba(71,41,195,0.95) 100%)'
         }
       }
     },
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: 14,
-          padding: '10px 22px'
+          borderRadius: 8,
+          padding: '10px 22px',
+          fontWeight: 600,
+          letterSpacing: 0.2
+        },
+        containedSecondary: {
+          color: '#1F1F3D'
         }
       },
       defaultProps: {
@@ -68,8 +77,35 @@ const theme = createTheme({
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 24,
-          boxShadow: '0 24px 40px -20px rgba(93, 62, 188, 0.25)'
+          borderRadius: 12,
+          boxShadow: '0 18px 36px -28px rgba(50, 38, 110, 0.35)',
+          border: '1px solid rgba(91,58,230,0.08)'
+        }
+      }
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          borderRadius: 999,
+          fontWeight: 600,
+          letterSpacing: 0.3
+        }
+      }
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12
+        }
+      }
+    },
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          backgroundColor: '#F5F4FF',
+          backgroundImage:
+            'radial-gradient(600px at 20% 20%, rgba(91,58,230,0.12), transparent 55%), radial-gradient(500px at 80% 0%, rgba(255,184,0,0.15), transparent 65%)',
+          minHeight: '100vh'
         }
       }
     }

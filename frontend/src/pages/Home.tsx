@@ -11,7 +11,16 @@ import {
   Chip,
   Divider,
   Avatar,
+  Paper
 } from '@mui/material';
+import {
+  GroupsRounded,
+  TrendingDownRounded,
+  LocalShippingRounded,
+  ShoppingBagRounded,
+  QueryStatsRounded,
+  VerifiedRounded
+} from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { ProductWithCart } from '../types';
 import apiService from '../services/api';
@@ -42,14 +51,15 @@ const Home: React.FC = () => {
       <Box
         sx={{
           position: 'relative',
-          overflow: 'hidden',
-          borderRadius: 32,
+          borderRadius: 14,
           px: { xs: 4, md: 6 },
-          py: { xs: 6, md: 8 },
+          py: { xs: 7, md: 9 },
           mb: { xs: 6, md: 8 },
           background:
-            'linear-gradient(120deg, rgba(93,62,188,0.95) 0%, rgba(39,24,82,0.95) 100%)',
-          color: '#fff'
+            'linear-gradient(115deg, rgba(91,58,230,0.92) 0%, rgba(63,36,180,0.95) 60%, rgba(87,66,225,0.85) 100%)',
+          color: '#fff',
+          overflow: 'hidden',
+          minHeight: { xs: 'auto', md: 430 }
         }}
       >
         <Box
@@ -57,32 +67,67 @@ const Home: React.FC = () => {
             position: 'absolute',
             inset: 0,
             background:
-              'radial-gradient(circle at 20% 20%, rgba(255,209,0,0.2), transparent 55%), radial-gradient(circle at 85% 25%, rgba(255,209,0,0.15), transparent 60%)'
+              'radial-gradient(650px at -10% 10%, rgba(255,184,0,0.25), transparent 65%), radial-gradient(600px at 110% 20%, rgba(116,92,255,0.35), transparent 60%)',
+            pointerEvents: 'none',
+            zIndex: 0
           }}
         />
 
-        <Grid container spacing={6} alignItems="center">
+        <Grid
+          container
+          spacing={6}
+          alignItems="center"
+          sx={{ position: 'relative', zIndex: 1 }}
+        >
           <Grid item xs={12} md={7}>
             <Stack spacing={3} sx={{ position: 'relative', zIndex: 1 }}>
               <Chip
-                label="Dakikalar içinde ortak sepet oluştur"
+                label="Toplu alışverişe yeni bir bakış"
                 sx={{
                   alignSelf: 'flex-start',
-                  bgcolor: 'rgba(255,255,255,0.16)',
+                  bgcolor: 'rgba(255,255,255,0.14)',
                   color: '#fff',
-                  fontWeight: 500
+                  fontWeight: 600,
+                  letterSpacing: 0.4,
+                  px: 2.5,
+                  py: 0.75,
+                  maxWidth: { xs: '100%', sm: 320 }
                 }}
               />
-              <Typography variant="h2" sx={{ fontWeight: 700, lineHeight: 1.1 }}>
-                Birlikte Al, <br /> Toptan Fiyatı Kaçırma!
+              <Typography
+                variant="h2"
+                sx={{
+                  fontWeight: 700,
+                  lineHeight: 1.1,
+                  wordBreak: 'break-word',
+                  hyphens: 'auto',
+                  fontSize: { xs: '2.45rem', sm: '3.2rem', md: '3.6rem' }
+                }}
+              >
+                Toplanal ile <br /> toplu alışverişe güç kat!
               </Typography>
-              <Typography variant="h6" sx={{ maxWidth: 520, color: 'rgba(255,255,255,0.8)' }}>
-                Getir deneyiminden ilham alan yeni nesil toplu alım platformu.
-                Favori ürünlerini arkadaşlarınla paylaş, hedef adede ulaşınca
-                ekstra indirimleri yakala.
+              <Typography
+                variant="h6"
+                sx={{
+                  maxWidth: { xs: '100%', md: 520 },
+                  color: 'rgba(255,255,255,0.8)',
+                  lineHeight: 1.6
+                }}
+              >
+                Toplanal, toplulukları ortak siparişlerde buluşturan yeni nesil toplu alışveriş
+                platformudur. Favori ürünlerini ekibinle paylaş, hedef adede ulaş ve toptan
+                avantajları birlikte açığa çıkar.
               </Typography>
 
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ pt: 1 }}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={2}
+                sx={{
+                  pt: 1,
+                  flexWrap: 'wrap',
+                  rowGap: 2
+                }}
+              >
                 <Button
                   variant="contained"
                   color="secondary"
@@ -97,30 +142,38 @@ const Home: React.FC = () => {
                 >
                   Ürünleri İncele
                 </Button>
-                <Button
-                  variant="outlined"
-                  color="secondary"
-                  size="large"
-                  onClick={() => navigate('/active-carts')}
-                  sx={{
-                    borderColor: 'rgba(255,255,255,0.4)',
-                    color: '#fff',
-                    px: 4,
-                    py: 1.5,
-                    '&:hover': { borderColor: '#fff' }
-                  }}
-                >
-                  Aktif Sepetleri Gör
-                </Button>
+              <Button
+                variant="outlined"
+                color="secondary"
+                size="large"
+                onClick={() => navigate('/active-carts')}
+                sx={{
+                  borderColor: 'rgba(255,255,255,0.45)',
+                  color: '#fff',
+                  px: 4,
+                  py: 1.5,
+                  '&:hover': { borderColor: '#fff', backgroundColor: 'rgba(255,255,255,0.1)' }
+                }}
+              >
+                Aktif Sepetleri Gör
+              </Button>
               </Stack>
 
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} sx={{ pt: 3 }}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={3}
+                sx={{
+                  pt: 3,
+                  flexWrap: 'wrap',
+                  rowGap: 2.5
+                }}
+              >
                 {[
                   { value: '12K+', label: 'Mutlu kullanıcı' },
                   { value: '4.8', label: 'Ortalama değerlendirme' },
                   { value: '850+', label: 'Aktif ürün' }
                 ].map((item) => (
-                  <Box key={item.label}>
+                  <Box key={item.label} sx={{ minWidth: 140 }}>
                     <Typography variant="h4" sx={{ fontWeight: 700, color: 'secondary.main' }}>
                       {item.value}
                     </Typography>
@@ -134,61 +187,61 @@ const Home: React.FC = () => {
           </Grid>
 
           <Grid item xs={12} md={5}>
-            <Box
-              sx={{
-                position: 'relative',
-                zIndex: 1,
-                bgcolor: 'rgba(255,255,255,0.07)',
-                borderRadius: 28,
-                px: 3,
-                py: 4,
-                backdropFilter: 'blur(14px)',
-                display: 'grid',
-                gap: 3
-              }}
-            >
+            <Grid container spacing={2}>
               {[
                 {
-                  title: 'Dakikalar içinde teslim',
-                  desc: 'Anlaştığın satıcılardan hızlı kargo ile ayrılma'
+                  title: 'Topluluk gücü',
+                  desc: 'Benzer ihtiyacı olan alıcıları aynı sepette buluşturup fiyatları aşağı çekiyoruz.',
+                  icon: <GroupsRounded fontSize="medium" />
                 },
                 {
-                  title: 'Ortak toptan avantajı',
-                  desc: 'Topluluktaki herkes aynı indirimli fiyata erişir'
+                  title: 'Şeffaf süreç',
+                  desc: 'Hedef adet, kalan süre ve ilerleme yüzdeleri her kullanıcı tarafından takip edilebilir.',
+                  icon: <QueryStatsRounded fontSize="medium" />
                 },
                 {
-                  title: 'Anlık ilerleme takibi',
-                  desc: 'Sepet durumu gerçek zamanlı güncellenir'
+                  title: 'Avantajlı lojistik',
+                  desc: 'Sepet tamamlandığında tüm toplu siparişler tek sevkiyatla dağıtılır.',
+                  icon: <LocalShippingRounded fontSize="medium" />
                 }
               ].map((feature) => (
-                <Stack
-                  key={feature.title}
-                  direction="row"
-                  spacing={2}
-                  alignItems="flex-start"
-                >
-                  <Avatar
+                <Grid item xs={12} key={feature.title}>
+                  <Paper
+                    elevation={0}
                     sx={{
-                      bgcolor: 'secondary.main',
-                      color: 'primary.dark',
-                      width: 48,
-                      height: 48,
-                      fontWeight: 700
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 2,
+                      bgcolor: 'rgba(255,255,255,0.08)',
+                      borderRadius: 10,
+                      px: 2.5,
+                      py: 2,
+                      color: '#fff',
+                      backdropFilter: 'blur(14px)'
                     }}
                   >
-                    ✓
-                  </Avatar>
-                  <Box>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                      {feature.title}
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)' }}>
-                      {feature.desc}
-                    </Typography>
-                  </Box>
-                </Stack>
+                    <Avatar
+                      sx={{
+                        bgcolor: 'rgba(255,255,255,0.16)',
+                        color: '#fff',
+                        width: 44,
+                        height: 44
+                      }}
+                    >
+                      {feature.icon}
+                    </Avatar>
+                    <Box>
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        {feature.title}
+                      </Typography>
+                      <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.75)' }}>
+                        {feature.desc}
+                      </Typography>
+                    </Box>
+                  </Paper>
+                </Grid>
               ))}
-            </Box>
+            </Grid>
           </Grid>
         </Grid>
       </Box>
@@ -197,44 +250,52 @@ const Home: React.FC = () => {
         {[
           {
             step: '01',
-            title: 'Ürününü seç',
-            desc: 'Binlerce üründen istediğini seç, hedef adedi belirle.'
+            title: 'Ürünü belirle',
+            desc: 'Toplanal kataloğundan ürünü seç, hedef adedi oluştur ve topluluğunla paylaş.',
+            icon: <ShoppingBagRounded />
           },
           {
             step: '02',
-            title: 'Sepeti paylaş',
-            desc: 'Arkadaşlarınla veya toplulukla paylaş, kısa sürede tamamla.'
+            title: 'Sepeti yayına al',
+            desc: 'Arkadaşlarını, ekibini veya Toplanal topluluğunu aynı sepete davet et.',
+            icon: <GroupsRounded />
           },
           {
             step: '03',
-            title: 'Avantajı yakala',
-            desc: 'Minimum adede ulaşınca indirimli fiyatla sipariş ver.'
+            title: 'Avantajı paylaş',
+            desc: 'Hedefe ulaşıldığında toptan fiyat açılır ve herkes siparişini aynı indirimle tamamlar.',
+            icon: <TrendingDownRounded />
           }
         ].map((item) => (
           <Grid item xs={12} md={4} key={item.step}>
             <Card
               sx={{
                 height: '100%',
-                borderRadius: 28,
                 backgroundColor: '#fff',
-                border: '1px solid rgba(93,62,188,0.08)',
-                boxShadow: '0 18px 36px -20px rgba(31,31,61,0.25)'
+                border: '1px solid rgba(91,58,230,0.08)'
               }}
             >
-              <CardContent sx={{ p: 4 }}>
-                <Chip
-                  label={item.step}
-                  sx={{
-                    mb: 2,
-                    bgcolor: 'primary.main',
-                    color: '#fff',
-                    fontWeight: 600
-                  }}
-                />
-                <Typography variant="h5" sx={{ fontWeight: 700, mb: 1.5 }}>
+              <CardContent sx={{ p: 3.5, display: 'grid', gap: 2 }}>
+                <Stack direction="row" spacing={2} alignItems="center">
+                  <Avatar
+                    sx={{
+                      bgcolor: 'primary.main',
+                      color: '#fff',
+                      width: 46,
+                      height: 46
+                    }}
+                  >
+                    {item.icon}
+                  </Avatar>
+                  <Chip label={item.step} color="primary" sx={{ bgcolor: 'primary.light', color: '#fff' }} />
+                </Stack>
+                <Typography
+                  variant="h5"
+                  sx={{ fontWeight: 700, wordBreak: 'break-word', hyphens: 'auto' }}
+                >
                   {item.title}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
                   {item.desc}
                 </Typography>
               </CardContent>
@@ -243,13 +304,25 @@ const Home: React.FC = () => {
         ))}
       </Grid>
 
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 2
+        }}
+      >
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
+          <Typography
+            variant="h4"
+            sx={{ fontWeight: 700, wordBreak: 'break-word', hyphens: 'auto' }}
+          >
             Öne Çıkan Ürünler
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Aktif sepetlerde kaçırılmayacak fırsatlar seni bekliyor.
+            Topluluğun desteklediği son sepetlerde kaçırılmayacak fırsatlar seni bekliyor.
           </Typography>
         </Box>
         <Button
@@ -276,7 +349,7 @@ const Home: React.FC = () => {
         <Card
           sx={{
             p: 5,
-            borderRadius: 24,
+            borderRadius: 12,
             bgcolor: 'rgba(93,62,188,0.05)',
             textAlign: 'center'
           }}
@@ -303,9 +376,9 @@ const Home: React.FC = () => {
               Binlerce kullanıcıyla aynı sepette buluş
             </Typography>
             <Typography variant="body1" color="text.secondary">
-              Favori markalarını toplulukla paylaş, hedef adede birlikte ulaş. Sepet
-              tamamlandığında toptan fiyat otomatik olarak aktifleşir ve tüm katılımcılar
-              aynı indirimi yakalar.
+              Toplanal topluluğu, aynı ürüne ihtiyaç duyanları aynı masada buluşturur. Hedef sayıya
+              birlikte ulaştığınızda fiyat otomatik olarak toptan seviyeye iner ve herkes bu avantajdan
+              eşit yararlanır.
             </Typography>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <Box>
@@ -328,41 +401,56 @@ const Home: React.FC = () => {
           </Stack>
         </Grid>
         <Grid item xs={12} md={6}>
-          <Box
+          <Paper
+            elevation={0}
             sx={{
-              borderRadius: 28,
+              borderRadius: 10,
               p: 4,
-              bgcolor: '#fff',
-              border: '1px solid rgba(93,62,188,0.08)',
-              boxShadow: '0 24px 45px -25px rgba(31,31,61,0.25)',
+              border: '1px solid rgba(91,58,230,0.08)',
+              boxShadow: '0 18px 36px -28px rgba(50, 38, 110, 0.32)',
               display: 'grid',
               gap: 2.5
             }}
           >
             {[
               {
-                title: 'Sepet durumunu takip et',
-                desc: 'Katılımcı sayısı ve kalan adet canlı güncellenir.'
+                title: 'Canlı sepet durumu',
+                desc: 'Katılımcı sayısı, kalan adet ve kapanış tarihi tek ekranda gerçek zamanlı görüntülenir.',
+                icon: <QueryStatsRounded color="primary" />
               },
               {
-                title: 'Süreli kampanyalar',
-                desc: 'Yalnızca aktif sepetler için ekstra kuponlar kazan.'
+                title: 'Kampanyalı dönemler',
+                desc: 'Toplanal takvimindeki özel dönemlerde ekstra indirimli toplu alım fırsatlarını yakalayın.',
+                icon: <VerifiedRounded color="primary" />
               },
               {
-                title: 'Güvenli ödeme',
-                desc: 'Sepet tamamlanmadan ödeme alınmaz, iptal garantisi var.'
+                title: 'Güvenli tahsilat',
+                desc: 'Hedefe ulaşmadan ödeme talep edilmez; iptal durumlarında topluluk üyeleri koruma altındadır.',
+                icon: <LocalShippingRounded color="primary" />
               }
             ].map((item) => (
-              <Box key={item.title}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5 }}>
-                  {item.title}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {item.desc}
-                </Typography>
-              </Box>
+              <Stack direction="row" spacing={2} key={item.title} alignItems="flex-start">
+                <Avatar
+                  sx={{
+                    bgcolor: 'rgba(91,58,230,0.08)',
+                    color: 'primary.main',
+                    width: 46,
+                    height: 46
+                  }}
+                >
+                  {item.icon}
+                </Avatar>
+                <Box>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5 }}>
+                    {item.title}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {item.desc}
+                  </Typography>
+                </Box>
+              </Stack>
             ))}
-          </Box>
+          </Paper>
         </Grid>
       </Grid>
     </Container>

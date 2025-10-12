@@ -80,16 +80,16 @@ const MyCarts: React.FC = () => {
             mt: 6,
             p: 6,
             textAlign: 'center',
-            borderRadius: 28,
+            borderRadius: 12,
             background: 'linear-gradient(135deg, rgba(93,62,188,0.08), rgba(255,209,0,0.12))',
             border: '1px solid rgba(93,62,188,0.08)'
           }}
         >
           <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-            Sepetlerinizi görmek için giriş yapmalısınız
+            Toplanal sepetlerini görmek için giriş yapmalısın
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Oturum açarak katıldığınız tüm ortak sepetleri takip edebilirsiniz.
+            Oturum açarak dahil olduğun tüm toplu sepetleri tek panelden takip edebilirsin.
           </Typography>
         </Paper>
       </Container>
@@ -118,14 +118,14 @@ const MyCarts: React.FC = () => {
         <Chip
           label="Sepetlerim"
           color="primary"
-          sx={{ color: '#fff', alignSelf: 'flex-start' }}
+          sx={{ color: '#fff', alignSelf: 'flex-start', px: 2.5 }}
         />
         <Typography variant="h3" sx={{ fontWeight: 700 }}>
-          Katıldığın ortak sepetleri yönet
+          Toplanal sepetlerini yönet
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 520 }}>
-          İlerlemeyi takip et, katılımcıları gör ve toptan fiyat aktif olduğunda
-          hemen siparişini tamamla.
+          İlerlemeyi takip et, katılımcıları gör ve hedef tamamlandığında siparişini toptan avantajla
+          sonuçlandır.
         </Typography>
       </Box>
 
@@ -134,9 +134,9 @@ const MyCarts: React.FC = () => {
           sx={{
             p: 6,
             textAlign: 'center',
-            borderRadius: 28,
-            border: '1px dashed rgba(93,62,188,0.2)',
-            backgroundColor: 'rgba(93,62,188,0.04)'
+            borderRadius: 10,
+            border: '1px dashed rgba(91,58,230,0.2)',
+            backgroundColor: 'rgba(91,58,230,0.05)'
           }}
         >
           <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
@@ -152,9 +152,9 @@ const MyCarts: React.FC = () => {
             <Grid item xs={12} md={6} key={cart.cart_id}>
               <Card
                 sx={{
-                  borderRadius: 26,
-                  border: '1px solid rgba(93,62,188,0.08)',
-                  boxShadow: '0 18px 35px -22px rgba(31,31,61,0.35)',
+                  borderRadius: 10,
+                  border: '1px solid rgba(91,58,230,0.08)',
+                  boxShadow: '0 18px 32px -22px rgba(50,38,110,0.28)',
                   overflow: 'hidden',
                   display: 'flex',
                   flexDirection: 'column',
@@ -164,7 +164,15 @@ const MyCarts: React.FC = () => {
                 <CardMedia
                   component="img"
                   height="200"
-                  image={cart.image_url || '/placeholder-image.jpg'}
+                  image={
+                    cart.image_url
+                      ? cart.image_url
+                      : cart.image_base64
+                        ? `data:${cart.image_mime_type || 'image/jpeg'};base64,${cart.image_base64}`
+                        : cart.product?.image_url
+                          ? cart.product.image_url
+                          : '/placeholder-image.jpg'
+                  }
                   alt={cart.product_name}
                   sx={{ objectFit: 'cover' }}
                 />
@@ -186,7 +194,7 @@ const MyCarts: React.FC = () => {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       bgcolor: 'rgba(93,62,188,0.06)',
-                      borderRadius: 18,
+                      borderRadius: 8,
                       px: 2.5,
                       py: 1.5
                     }}
@@ -212,7 +220,7 @@ const MyCarts: React.FC = () => {
                   <Box
                     sx={{
                       bgcolor: 'rgba(122,91,239,0.08)',
-                      borderRadius: 16,
+                      borderRadius: 8,
                       p: 2
                     }}
                   >
@@ -229,9 +237,9 @@ const MyCarts: React.FC = () => {
                       value={Math.min(cart.progress_percentage, 100)}
                       sx={{
                         height: 8,
-                        borderRadius: 10,
+                        borderRadius: 4,
                         '& .MuiLinearProgress-bar': {
-                          borderRadius: 10,
+                          borderRadius: 4,
                           backgroundColor: 'primary.main'
                         }
                       }}
@@ -244,7 +252,7 @@ const MyCarts: React.FC = () => {
                       fullWidth
                       onClick={() => handleViewDetails(cart)}
                       sx={{
-                        borderRadius: 14,
+                        borderRadius: 8,
                         borderColor: 'rgba(93,62,188,0.35)',
                         '&:hover': { borderColor: 'primary.main' }
                       }}
@@ -256,7 +264,7 @@ const MyCarts: React.FC = () => {
                       color="error"
                       fullWidth
                       onClick={() => handleRemoveFromCart(cart.cart_id)}
-                      sx={{ borderRadius: 14 }}
+                      sx={{ borderRadius: 8 }}
                     >
                       Çıkar
                     </Button>

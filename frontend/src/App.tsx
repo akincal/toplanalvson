@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
-import { CssBaseline, GlobalStyles, Box } from '@mui/material';
+import { CssBaseline, Box } from '@mui/material';
 import { Toaster } from 'react-hot-toast';
 
 import { AuthProvider } from './contexts/AuthContext';
@@ -11,6 +11,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Products from './pages/Products';
 import MyCarts from './pages/MyCarts';
+import AdminDashboard from './pages/AdminDashboard';
+import Profile from './pages/Profile';
 
 import theme from './theme';
 
@@ -18,16 +20,6 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <GlobalStyles
-        styles={{
-          body: {
-            backgroundColor: '#F8F7FF',
-            backgroundImage:
-              'radial-gradient(circle at 20% 20%, rgba(122, 91, 239, 0.25), transparent 45%), radial-gradient(circle at 80% -5%, rgba(255, 209, 0, 0.2), transparent 35%)',
-            minHeight: '100vh'
-          }
-        }}
-      />
       <AuthProvider>
         <Router>
           <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -40,6 +32,8 @@ function App() {
                 <Route path="/products" element={<Products />} />
                 <Route path="/active-carts" element={<Products />} />
                 <Route path="/my-carts" element={<MyCarts />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/admin" element={<AdminDashboard />} />
               </Routes>
             </Box>
             <Toaster position="top-right" />

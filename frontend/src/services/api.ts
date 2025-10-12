@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
-import { ApiResponse, User, Product, Category, CartWithProduct, RegisterData, ProductWithCart } from '../types';
+import { ApiResponse, User, Product, Category, CartWithProduct, RegisterData, ProductWithCart, ProductImageUploadResult, ProductInput, ProductUpdateInput } from '../types';
 
 class ApiService {
   private api: AxiosInstance;
@@ -108,6 +108,20 @@ class ApiService {
     return response.data.data!;
   }
 
+  async createProduct(payload: ProductInput): Promise<Product> {
+    const response: AxiosResponse<ApiResponse<Product>> = await this.api.post('/products', payload);
+    return this.normalizeProduct(response.data.data);
+  }
+
+  async updateProduct(productId: number, payload: ProductUpdateInput): Promise<Product> {
+    const response: AxiosResponse<ApiResponse<Product>> = await this.api.put(`/products/${productId}`, payload);
+    return this.normalizeProduct(response.data.data);
+  }
+
+  async deleteProduct(productId: number): Promise<void> {
+    await this.api.delete(`/products/${productId}`);
+  }
+
   async getProductsWithActiveCarts(): Promise<ProductWithCart[]> {
     const response: AxiosResponse<ApiResponse<ProductWithCart[]>> = await this.api.get('/products/with-active-carts');
     return response.data.data?.map(this.normalizeProductWithCart) ?? [];
@@ -134,6 +148,32 @@ class ApiService {
   async removeFromCart(cartId: number): Promise<void> {
     await this.api.delete(`/cart/${cartId}`);
   }
+
+  async uploadProductImage(productId: number, file: File): Promise<ProductImageUploadResult> {
+    const formData = new FormData();
+    formData.append('image', file);
+
+    const response: AxiosResponse<ApiResponse<ProductImageUploadResult>> = await this.api.post(
+      `/products/${productId}/image`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+
+    const payload = response.data.data!;
+    if (payload.product) {
+      return {
+        ...payload,
+        product: this.normalizeProduct(payload.product),
+      };
+    }
+    return payload;
+  }
 }
 
-export default new ApiService();
+const apiService = new ApiService();
+
+export default apiService;
