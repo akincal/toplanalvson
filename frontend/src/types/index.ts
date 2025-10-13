@@ -1,3 +1,14 @@
+export interface Address {
+  address_id: number;
+  user_id?: number;
+  title: string;
+  full_address: string;
+  city: string;
+  postal_code?: string;
+  is_default: boolean;
+  created_at: string;
+}
+
 export interface User {
   user_id: number;
   email: string;
@@ -7,6 +18,7 @@ export interface User {
   is_admin: boolean;
   created_at: string;
   updated_at: string;
+  addresses?: Address[];
 }
 
 export interface Product {
@@ -91,6 +103,8 @@ export interface AuthContextType {
   register: (userData: RegisterData) => Promise<void>;
   logout: () => void;
   loading: boolean;
+  updateStoredUser: (user: User) => void;
+  refreshProfile: () => Promise<void>;
 }
 
 export interface RegisterData {
@@ -119,3 +133,13 @@ export interface ProductImageUploadResult {
   image_mime_type?: string;
   product: Product;
 }
+
+export interface AddressInput {
+  title: string;
+  full_address: string;
+  city: string;
+  postal_code?: string;
+  is_default?: boolean;
+}
+
+export type AddressUpdateInput = Partial<AddressInput>;

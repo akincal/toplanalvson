@@ -79,4 +79,28 @@ export class AuthController {
       res.status(500).json(response);
     }
   }
+
+  static async updateProfile(req: Request, res: Response) {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ success: false, error: 'Unauthorized' });
+      }
+
+      const updated = await AuthService.updateProfile(req.user.user_id, req.body);
+
+      const response: ApiResponse = {
+        success: true,
+        data: updated,
+        message: 'Profile updated successfully'
+      };
+
+      res.json(response);
+    } catch (error) {
+      const response: ApiResponse = {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to update profile'
+      };
+      res.status(400).json(response);
+    }
+  }
 }

@@ -84,6 +84,10 @@ export interface Address {
   created_at: Date;
 }
 
+export type UserProfile = Omit<User, 'password'> & {
+  addresses: Address[];
+};
+
 export interface JWTPayload {
   user_id: number;
   email: string;

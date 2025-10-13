@@ -1,5 +1,19 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
-import { ApiResponse, User, Product, Category, CartWithProduct, RegisterData, ProductWithCart, ProductImageUploadResult, ProductInput, ProductUpdateInput } from '../types';
+import {
+  ApiResponse,
+  User,
+  Product,
+  Category,
+  CartWithProduct,
+  RegisterData,
+  ProductWithCart,
+  ProductImageUploadResult,
+  ProductInput,
+  ProductUpdateInput,
+  Address,
+  AddressInput,
+  AddressUpdateInput
+} from '../types';
 
 class ApiService {
   private api: AxiosInstance;
@@ -71,22 +85,99 @@ class ApiService {
     product: cart.product ? this.normalizeProduct(cart.product) : cart.product,
   });
 
+  private normalizeAddress = (address: any): Address => ({
+    address_id: Number(address.address_id),
+    user_id: address.user_id !== undefined ? Number(address.user_id) : undefined,
+    title: address.title,
+    full_address: address.full_address,
+    city: address.city,
+    postal_code: address.postal_code ?? undefined,
+    is_default: Boolean(address.is_default),
+    created_at:
+      typeof address.created_at === 'string'
+        ? address.created_at
+        : new Date(address.created_at).toISOString(),
+  });
+
+  private normalizeUser = (user: any): User => ({
+    user_id: Number(user.user_id),
+    email: user.email,
+    first_name: user.first_name,
+    last_name: user.last_name,
+    phone: user.phone ?? undefined,
+    is_admin: Boolean(user.is_admin),
+    created_at:
+      typeof user.created_at === 'string'
+        ? user.created_at
+        : new Date(user.created_at).toISOString(),
+    updated_at:
+      typeof user.updated_at === 'string'
+        ? user.updated_at
+        : new Date(user.updated_at).toISOString(),
+    addresses: Array.isArray(user.addresses)
+      ? user.addresses.map(this.normalizeAddress)
+      : [],
+  });
+
   async login(email: string, password: string): Promise<{ user: User; token: string }> {
     const response: AxiosResponse<ApiResponse<{ user: User; token: string }>> = await this.api.post('/auth/login', {
       email,
       password,
     });
-    return response.data.data!;
+    const payload = response.data.data!;
+    return {
+      user: this.normalizeUser(payload.user),
+      token: payload.token,
+    };
   }
 
   async register(userData: RegisterData): Promise<{ user: User; token: string }> {
     const response: AxiosResponse<ApiResponse<{ user: User; token: string }>> = await this.api.post('/auth/register', userData);
-    return response.data.data!;
+    const payload = response.data.data!;
+    return {
+      user: this.normalizeUser(payload.user),
+      token: payload.token,
+    };
   }
 
   async getProfile(): Promise<User> {
     const response: AxiosResponse<ApiResponse<User>> = await this.api.get('/auth/profile');
-    return response.data.data!;
+    return this.normalizeUser(response.data.data);
+  }
+
+  async updateProfile(payload: { first_name?: string; last_name?: string; phone?: string | null }): Promise<User> {
+    const response: AxiosResponse<ApiResponse<User>> = await this.api.put('/auth/profile', payload);
+    return this.normalizeUser(response.data.data);
+  }
+
+  async getAddresses(): Promise<Address[]> {
+    const response: AxiosResponse<ApiResponse<{ addresses: Address[] }>> = await this.api.get('/addresses');
+    const addresses = response.data.data?.addresses ?? [];
+    return addresses.map(this.normalizeAddress);
+  }
+
+  async createAddress(payload: AddressInput): Promise<Address[]> {
+    const response: AxiosResponse<ApiResponse<{ addresses: Address[] }>> = await this.api.post('/addresses', payload);
+    const addresses = response.data.data?.addresses ?? [];
+    return addresses.map(this.normalizeAddress);
+  }
+
+  async updateAddress(addressId: number, payload: AddressUpdateInput): Promise<Address[]> {
+    const response: AxiosResponse<ApiResponse<{ addresses: Address[] }>> = await this.api.put(`/addresses/${addressId}`, payload);
+    const addresses = response.data.data?.addresses ?? [];
+    return addresses.map(this.normalizeAddress);
+  }
+
+  async deleteAddress(addressId: number): Promise<Address[]> {
+    const response: AxiosResponse<ApiResponse<{ addresses: Address[] }>> = await this.api.delete(`/addresses/${addressId}`);
+    const addresses = response.data.data?.addresses ?? [];
+    return addresses.map(this.normalizeAddress);
+  }
+
+  async setDefaultAddress(addressId: number): Promise<Address[]> {
+    const response: AxiosResponse<ApiResponse<{ addresses: Address[] }>> = await this.api.post(`/addresses/${addressId}/default`, {});
+    const addresses = response.data.data?.addresses ?? [];
+    return addresses.map(this.normalizeAddress);
   }
 
   async getProducts(categoryId?: number, search?: string): Promise<Product[]> {
