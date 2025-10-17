@@ -61,6 +61,20 @@ export const addressSchema = Joi.object({
   title: Joi.string().min(2).max(50).required(),
   full_address: Joi.string().min(10).required(),
   city: Joi.string().min(2).max(100).required(),
-  postal_code: Joi.string().optional(),
+  postal_code: Joi.string().allow('', null).optional(),
   is_default: Joi.boolean().optional()
 });
+
+export const updateAddressSchema = Joi.object({
+  title: Joi.string().min(2).max(50).optional(),
+  full_address: Joi.string().min(10).optional(),
+  city: Joi.string().min(2).max(100).optional(),
+  postal_code: Joi.string().allow('', null).optional(),
+  is_default: Joi.boolean().optional()
+}).min(1);
+
+export const updateProfileSchema = Joi.object({
+  first_name: Joi.string().min(2).max(50).optional(),
+  last_name: Joi.string().min(2).max(50).optional(),
+  phone: Joi.string().allow('', null).optional()
+}).min(1);

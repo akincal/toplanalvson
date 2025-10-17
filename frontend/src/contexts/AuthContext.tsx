@@ -22,6 +22,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const updateStoredUser = (nextUser: User) => {
+    setUser(nextUser);
+    localStorage.setItem('user', JSON.stringify(nextUser));
+  };
+
+  const clearStoredSession = () => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+  };
+
+  const refreshProfile = async () => {
+    const activeToken = token || localStorage.getItem('token');
+    if (!activeToken) {
+      return;
+    }
+
+    try {
+      const profile = await apiService.getProfile();
+      updateStoredUser(profile);
+    } catch {
+      clearStoredSession();
+    }
+  };
+
   useEffect(() => {
     let isMounted = true;
     const storedToken = localStorage.getItem('token');
@@ -29,32 +55,38 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     if (storedToken && storedUser) {
       setToken(storedToken);
-      setUser(JSON.parse(storedUser));
+      try {
+        const parsedUser = JSON.parse(storedUser) as User;
+        setUser(parsedUser);
+      } catch {
+        localStorage.removeItem('user');
+      }
       apiService
         .getProfile()
         .then((profile) => {
-          if (!isMounted) return;
-          setUser(profile);
-          localStorage.setItem('user', JSON.stringify(profile));
+          if (!isMounted) {
+            return;
+          }
+          updateStoredUser(profile);
         })
         .catch(() => {
-          if (!isMounted) return;
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          setToken(null);
-          setUser(null);
+          if (!isMounted) {
+            return;
+          }
+          clearStoredSession();
         })
         .finally(() => {
           if (isMounted) {
             setLoading(false);
           }
         });
+
       return () => {
         isMounted = false;
       };
     }
-    setLoading(false);
 
+    setLoading(false);
     return () => {
       isMounted = false;
     };
@@ -64,16 +96,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setLoading(true);
       const response = await apiService.login(email, password);
-      
-      setUser(response.user);
+
       setToken(response.token);
-      
       localStorage.setItem('token', response.token);
-      localStorage.setItem('user', JSON.stringify(response.user));
-      
-      toast.success('Giriş başarılı!');
+      updateStoredUser(response.user);
+
+      toast.success('Giris basarili!');
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Giriş başarısız';
+      const message = error.response?.data?.error || 'Giris basarisiz';
       toast.error(message);
       throw error;
     } finally {
@@ -86,19 +116,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setLoading(true);
       const sanitizedData: RegisterData = {
         ...userData,
-        phone: userData.phone?.trim() ? userData.phone.trim() : undefined,
+        phone: userData.phone?.trim() ? userData.phone.trim() : undefined
       };
       const response = await apiService.register(sanitizedData);
-      
-      setUser(response.user);
+
       setToken(response.token);
-      
       localStorage.setItem('token', response.token);
-      localStorage.setItem('user', JSON.stringify(response.user));
-      
-      toast.success('Kayıt başarılı!');
+      updateStoredUser(response.user);
+
+      toast.success('Kayit basarili!');
     } catch (error: any) {
-      const message = error.response?.data?.error || 'Kayıt başarısız';
+      const message = error.response?.data?.error || 'Kayit basarisiz';
       toast.error(message);
       throw error;
     } finally {
@@ -107,11 +135,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    toast.success('Çıkış yapıldı');
+    clearStoredSession();
+    toast.success('Cikis yapildi');
   };
 
   const value: AuthContextType = {
@@ -121,6 +146,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     register,
     logout,
     loading,
+    updateStoredUser,
+    refreshProfile
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
