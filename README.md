@@ -112,21 +112,27 @@ npm start
 docker run -d --name postgres -e POSTGRES_DB=ecommerce_db -e POSTGRES_PASSWORD=password123 -p 5432:5432 postgres:15-alpine
 ```
 
+> Not: Frontend geliştirme sunucusunu VPS veya tünel üzerinden dışarıya açmanız gerekiyorsa `frontend/.env.development` dosyası otomatik olarak `HOST=0.0.0.0` ve `DANGEROUSLY_DISABLE_HOST_CHECK=true` değerlerini yükler. Böylece reverse proxy arkasından istek atıldığında `Invalid Host header` hatası oluşmaz.
+
 ### Production Mode
 ```bash
-docker-compose up -d
+docker-compose up -d --build
 ```
 
-## Cloudflare R2 ile Ürün Görselleri
+#### Production Checklist
+1. **DNS** – `A` kaydınızı VPS IPv4 adresine yönlendirin (gerekirse `www` için ikinci kayıt ekleyin). IPv6 kullanıyorsanız `AAAA` kaydı ekleyin.
+2. **Çevresel değişkenler** – `backend/.env` içinde gerçek JWT secret, domain tabanlı `FRONTEND_URL` ve obje depolama anahtarlarını tanımlayın. Aynı dosya Docker Compose tarafından da okunur.
+3. **Docker Compose** – `docker-compose.yml` artık production imajlarını build edip servisleri `restart: unless-stopped` ile ayakta tutar. Konteynerleri güncellemek için `docker-compose pull` ardından `docker-compose up -d --build` çalıştırın.
+4. **Health check** – Backend `GET /healthz` isteğine 200 döner; load balancer veya uptime monitörlerinizi bu endpoint’e yönlendirebilirsiniz.
+5. **SSL** – DNS yayılımı tamamlandıktan sonra `sudo certbot --nginx -d toplanal.shop -d www.toplanal.shop` ile Let’s Encrypt sertifikası alın. Ardından `.env` ve `docker-compose.yml` içindeki URL’leri `https://` ile güncelleyip yeniden deploy edin.
+6. **Log ve izleme** – `docker compose logs -f <service>` ile anlık logları takip edin, gerekirse merkezi loglama/metric araçlarıyla entegre edin.
 
-- `backend/.env.example` dosyasını kopyalayarak ihtiyaç duyulan Cloudflare R2 bilgilerini (`CLOUDFLARE_R2_*`) doldurun.
-- R2 bucket'ınızı public erişime açın veya `CLOUDFLARE_R2_PUBLIC_BASE_URL` ile CDN/Worker URL'inizi tanımlayın.
+## Ürün Görselleri
+
+- Backend varsayılan olarak `LOCAL_UPLOADS_DIR` (örn. `uploads/`) klasörüne yazıp API yanıtlarında `/uploads/...` yolunu döner. Nginx konfigürasyonu bu yolu backend'e proxy'ler, böylece frontend aynı origin üzerinden dosyalara erişir.
 - `MAX_PRODUCT_IMAGE_SIZE` ile yüklenebilecek maksimum dosya boyutunu byte cinsinden belirleyebilirsiniz (varsayılan ~5MB).
-- İhtiyaç halinde `CLOUDFLARE_R2_FOLDER_PREFIX` ile bucket içinde kullanılacak klasör yolunu özelleştirebilirsiniz (varsayılan `products/...`).
-- Docker Compose kullanıyorsanız, `backend/.env` dosyasını oluşturup bilgileri buraya girin; `docker-compose.yml` içindeki `env_file` ayarı sayesinde backend konteyneri bu değerleri otomatik yükler.
-- Yeni endpoint: `POST /api/products/:id/image` çağrısında `multipart/form-data` içerisinde `image` alanını gönderin. Başarılı yüklemede Cloudflare'a aktarılan görsel URL'i veritabanında saklanır, önceki görsel (varsa) temizlenir.
-- Cloudflare yapılandırılmadığında backend otomatik olarak `uploads/` klasörüne yerel dosya kaydı yapar ve API yanıtlarında görsel yolu `/uploads/...` olarak döner. Nginx konfigürasyonu bu yolu backend'e proxy'ler, böylece frontend ile aynı origin üzerinden erişilebilir.
-- Varsayılan yerel klasör `uploads/` olup `LOCAL_UPLOADS_DIR` değişkeniyle özelleştirilebilir; bu klasör `app.use('/uploads', ...)` aracılığıyla backend'den statik olarak servis edilir.
+- `PUBLIC_IMAGE_BASE_URL` değerini frontend'in erişeceği hosta göre ayarlayarak resim URL'lerinin doğru domain ile dönmesini sağlayabilirsiniz.
+- `POST /api/products/:id/image` endpoint'ine `multipart/form-data` içinde `image` alanı gönderilerek görsel yüklenir. Başarılı yüklemede yeni yol veritabanında saklanır, önceki dosya (varsa) temizlenir.
 
 ## Proje Yapısı
 

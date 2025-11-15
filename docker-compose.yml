@@ -4,6 +4,7 @@ services:
   postgres:
     image: postgres:15-alpine
     container_name: ecommerce_db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ecommerce_db
       POSTGRES_USER: postgres
@@ -26,35 +27,18 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: ecommerce_backend
+    restart: unless-stopped
     env_file:
       - ./backend/.env
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      - NODE_ENV=development
+      - NODE_ENV=production
       - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_NAME=ecommerce_db
-      - DB_USER=postgres
-      - DB_PASSWORD=password123
-      - JWT_SECRET=your_jwt_secret_key_here
-      - PORT=3001
-      - FRONTEND_URL=http://localhost:3000
-      - CLOUDFLARE_ACCOUNT_ID=${CLOUDFLARE_ACCOUNT_ID:-}
-      - CLOUDFLARE_R2_ACCESS_KEY_ID=${CLOUDFLARE_R2_ACCESS_KEY_ID:-}
-      - CLOUDFLARE_R2_SECRET_ACCESS_KEY=${CLOUDFLARE_R2_SECRET_ACCESS_KEY:-}
-      - CLOUDFLARE_R2_BUCKET=${CLOUDFLARE_R2_BUCKET:-}
-      - CLOUDFLARE_R2_PUBLIC_BASE_URL=${CLOUDFLARE_R2_PUBLIC_BASE_URL:-}
-      - CLOUDFLARE_R2_ENDPOINT=${CLOUDFLARE_R2_ENDPOINT:-}
-      - CLOUDFLARE_R2_REGION=${CLOUDFLARE_R2_REGION:-auto}
-      - MAX_PRODUCT_IMAGE_SIZE=${MAX_PRODUCT_IMAGE_SIZE:-5242880}
-      - LOCAL_UPLOADS_DIR=${LOCAL_UPLOADS_DIR:-/app/uploads}
-      - PUBLIC_IMAGE_BASE_URL=${PUBLIC_IMAGE_BASE_URL:-http://localhost}
-    command: sh -c "npm install && npm run dev"
+      - LOCAL_UPLOADS_DIR=/app/uploads
     volumes:
-      - ./backend:/app
-      - /app/node_modules
+      - product_uploads:/app/uploads
     networks:
       - ecommerce_network
 
@@ -62,18 +46,17 @@ services:
     build: 
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        - REACT_APP_API_URL=http://toplanal.shop/api
     container_name: ecommerce_frontend
-    environment:
-      - REACT_APP_API_URL=http://localhost:80/api
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+    restart: unless-stopped
     networks:
       - ecommerce_network
 
   nginx:
     image: nginx:alpine
     container_name: ecommerce_nginx
+    restart: unless-stopped
     ports:
       - "80:80"
     volumes:
@@ -86,6 +69,7 @@ services:
 
 volumes:
   postgres_data:
+  product_uploads:
 
 networks:
   ecommerce_network:

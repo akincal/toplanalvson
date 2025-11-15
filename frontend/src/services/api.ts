@@ -9,9 +9,28 @@ class ApiService {
       typeof window !== 'undefined'
         ? `${window.location.origin.replace(/\/$/, '')}/api`
         : 'http://localhost:3001/api';
+    const configuredBaseUrl = (process.env.REACT_APP_API_URL || '').trim();
+
+    let baseURL = configuredBaseUrl || fallbackBaseUrl;
+
+    if (
+      typeof window !== 'undefined' &&
+      window.location.protocol === 'https:' &&
+      /^http:\/\//i.test(baseURL)
+    ) {
+      try {
+        const parsed = new URL(baseURL);
+        parsed.protocol = 'https:';
+        baseURL = parsed.toString();
+      } catch {
+        baseURL = baseURL.replace(/^http:/i, 'https:');
+      }
+    }
+
+    baseURL = baseURL.replace(/\/$/, '');
 
     this.api = axios.create({
-      baseURL: (process.env.REACT_APP_API_URL || '').trim() || fallbackBaseUrl,
+      baseURL,
       headers: {
         'Content-Type': 'application/json',
       },

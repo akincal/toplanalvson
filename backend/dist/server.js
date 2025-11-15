@@ -8,10 +8,12 @@ const express_1 = __importDefault(require("express"));
 const cors_1 = __importDefault(require("cors"));
 const helmet_1 = __importDefault(require("helmet"));
 const morgan_1 = __importDefault(require("morgan"));
+const compression_1 = __importDefault(require("compression"));
 const dotenv_1 = __importDefault(require("dotenv"));
 const http_1 = require("http");
 const socket_io_1 = require("socket.io");
 const path_1 = __importDefault(require("path"));
+const fs_1 = __importDefault(require("fs"));
 const routes_1 = __importDefault(require("./routes"));
 const database_1 = __importDefault(require("./config/database"));
 dotenv_1.default.config();
@@ -25,7 +27,7 @@ const allowedOrigins = Array.from(new Set([
     'http://localhost',
     'http://localhost:80',
     'http://127.0.0.1',
-    ...additionalOrigins
+    ...additionalOrigins,
 ])).filter(Boolean);
 const corsOptions = {
     origin: (origin, callback) => {
@@ -51,13 +53,27 @@ const PORT = process.env.PORT || 3001;
 const uploadsDir = process.env.LOCAL_UPLOADS_DIR
     ? path_1.default.resolve(process.env.LOCAL_UPLOADS_DIR)
     : path_1.default.resolve(process.cwd(), 'uploads');
+if (!fs_1.default.existsSync(uploadsDir)) {
+    fs_1.default.mkdirSync(uploadsDir, { recursive: true });
+}
+app.set('trust proxy', 1);
 app.use((0, helmet_1.default)());
+app.use((0, compression_1.default)());
 app.use((0, cors_1.default)(corsOptions));
 app.options('*', (0, cors_1.default)(corsOptions));
 app.use((0, morgan_1.default)('combined'));
 app.use(express_1.default.json({ limit: '10mb' }));
 app.use(express_1.default.urlencoded({ extended: true }));
 app.use('/uploads', express_1.default.static(uploadsDir));
+app.get('/healthz', async (_req, res) => {
+    try {
+        await database_1.default.query('SELECT 1');
+        res.status(200).json({ status: 'ok' });
+    }
+    catch (error) {
+        res.status(503).json({ status: 'error', message: 'database unavailable' });
+    }
+});
 app.use('/api', routes_1.default);
 app.use((err, req, res, next) => {
     console.error(err.stack);
