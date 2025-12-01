@@ -175,4 +175,31 @@ export class AuthService {
       client.release();
     }
   }
+
+  static async getAllUsers(): Promise<UserProfile[]> {
+    const client = await pool.connect();
+    try {
+      const result = await client.query(
+        `SELECT user_id, email, first_name, last_name, phone, is_admin, created_at, updated_at
+         FROM users
+         ORDER BY created_at DESC`
+      );
+
+      const users = result.rows;
+
+      const usersWithAddresses = await Promise.all(
+        users.map(async (user) => {
+          const addresses = await AddressService.getUserAddresses(user.user_id);
+          return {
+            ...user,
+            addresses
+          } as UserProfile;
+        })
+      );
+
+      return usersWithAddresses;
+    } finally {
+      client.release();
+    }
+  }
 }

@@ -17,6 +17,7 @@ import {
   Grid,
   InputLabel,
   MenuItem,
+  Chip,
   Stack,
   Table,
   TableBody,
@@ -32,7 +33,7 @@ import toast from 'react-hot-toast';
 
 import { useAuth } from '../contexts/AuthContext';
 import apiService from '../services/api';
-import { Category, Product, ProductInput } from '../types';
+import { Category, Product, ProductInput, User } from '../types';
 import Select, { SelectChangeEvent } from '@mui/material/Select';
 
 type ProductFormState = {
@@ -71,6 +72,9 @@ const AdminDashboard: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
 
+  const [users, setUsers] = useState<User[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
+
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [editFormState, setEditFormState] = useState<ProductFormState>(emptyFormState);
   const [editImage, setEditImage] = useState<File | null>(null);
@@ -90,17 +94,21 @@ const AdminDashboard: React.FC = () => {
     const loadInitialData = async () => {
       try {
         setLoadingProducts(true);
-        const [productList, categoryList] = await Promise.all([
+        setLoadingUsers(true);
+        const [productList, categoryList, userList] = await Promise.all([
           apiService.getProducts(),
-          apiService.getCategories()
+          apiService.getCategories(),
+          apiService.getUsers()
         ]);
         setProducts(productList);
         setCategories(categoryList);
+        setUsers(userList);
       } catch (error) {
         console.error('Failed to load admin data:', error);
-        toast.error('Ürünler yüklenirken bir hata oluştu.');
+        toast.error('Veriler yüklenirken bir hata oluştu.');
       } finally {
         setLoadingProducts(false);
+        setLoadingUsers(false);
       }
     };
 
@@ -284,6 +292,23 @@ const AdminDashboard: React.FC = () => {
       toast.error('Görsel yüklenirken hata oluştu.');
     }
   };
+
+  const refreshUsers = async () => {
+    try {
+      setLoadingUsers(true);
+      const refreshedUsers = await apiService.getUsers();
+      setUsers(refreshedUsers);
+      toast.success('Kullanıcı listesi yenilendi.');
+    } catch (error) {
+      console.error('Refresh users failed:', error);
+      toast.error('Kullanıcılar yenilenirken hata oluştu.');
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
+
+  const formatDate = (value: string) =>
+    new Date(value).toLocaleDateString('tr-TR', { year: 'numeric', month: 'short', day: 'numeric' });
 
   if (authLoading || !user) {
     return (
@@ -579,6 +604,91 @@ const AdminDashboard: React.FC = () => {
           </Card>
         </Grid>
       </Grid>
+
+      <Box sx={{ mt: 4 }}>
+        <Card
+          sx={{
+            borderRadius: 4,
+            boxShadow: '0 20px 45px -30px rgba(31, 31, 61, 0.4)',
+            overflow: 'hidden'
+          }}
+        >
+          <CardHeader
+            title="Kullanıcılar"
+            subheader="Sistemdeki kullanıcıları görüntüleyin."
+            action={
+              <Button
+                variant="outlined"
+                startIcon={<Refresh />}
+                onClick={refreshUsers}
+                disabled={loadingUsers}
+              >
+                Yenile
+              </Button>
+            }
+          />
+
+          {loadingUsers && (
+            <Box sx={{ py: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <CircularProgress size={32} />
+            </Box>
+          )}
+
+          {!loadingUsers && (
+            <>
+              <Divider />
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Ad Soyad</TableCell>
+                    <TableCell>E-posta</TableCell>
+                    <TableCell>Telefon</TableCell>
+                    <TableCell>Rol</TableCell>
+                    <TableCell>Kayıt</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {users.map((item) => (
+                    <TableRow key={item.user_id} hover>
+                      <TableCell>
+                        <Stack spacing={0.5}>
+                          <Typography sx={{ fontWeight: 600 }}>
+                            {item.first_name} {item.last_name}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {item.addresses?.length ? `${item.addresses.length} adres` : 'Adres yok'}
+                          </Typography>
+                        </Stack>
+                      </TableCell>
+                      <TableCell>{item.email}</TableCell>
+                      <TableCell>{item.phone || '-'}</TableCell>
+                      <TableCell>
+                        <Chip
+                          label={item.is_admin ? 'Admin' : 'Kullanıcı'}
+                          color={item.is_admin ? 'success' : 'default'}
+                          size="small"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2">{formatDate(item.created_at)}</Typography>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {users.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={5}>
+                        <Box sx={{ py: 4, textAlign: 'center' }}>
+                          <Typography color="text.secondary">Henüz kullanıcı bulunmuyor.</Typography>
+                        </Box>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </>
+          )}
+        </Card>
+      </Box>
 
       <Dialog
         open={Boolean(editProduct)}
