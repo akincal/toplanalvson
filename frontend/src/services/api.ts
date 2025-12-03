@@ -150,6 +150,11 @@ class ApiService {
     return this.normalizeUser(response.data.data);
   }
 
+  async getUsers(): Promise<User[]> {
+    const response: AxiosResponse<ApiResponse<User[]>> = await this.api.get('/auth/users');
+    return response.data.data?.map(this.normalizeUser) ?? [];
+  }
+
   async getAddresses(): Promise<Address[]> {
     const response: AxiosResponse<ApiResponse<{ addresses: Address[] }>> = await this.api.get('/addresses');
     const addresses = response.data.data?.addresses ?? [];

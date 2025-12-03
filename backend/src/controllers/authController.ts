@@ -103,4 +103,23 @@ export class AuthController {
       res.status(400).json(response);
     }
   }
+
+  static async listUsers(req: Request, res: Response) {
+    try {
+      const users = await AuthService.getAllUsers();
+
+      const response: ApiResponse = {
+        success: true,
+        data: users
+      };
+
+      res.json(response);
+    } catch (error) {
+      const response: ApiResponse = {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to fetch users'
+      };
+      res.status(500).json(response);
+    }
+  }
 }
